@@ -104,6 +104,11 @@ button.rnd:hover,button.rnd:focus-visible{border-color:var(--mute);outline:none}
 .btn.out[aria-pressed=true]{background:#3d1214;border-color:var(--red);color:#ffc9c7}
 .btn.go{background:var(--red);border-color:var(--red)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
+input.f{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input.f:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.form{display:grid;gap:12px;max-width:420px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.err{color:#ff8a85;font-size:15px;margin:0;min-height:1.2em}
 select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
 dialog::backdrop{background:rgba(0,0,0,.7)}
@@ -214,6 +219,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <footer class="band"><div class="wrap"><span>New Age F1 League · Season 8 · F1 2026</span><span>Run by the league admins. The fight continues.</span></div></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 /* ===== LEAGUE DATA: edit here ===== */
@@ -335,7 +341,7 @@ $("con").innerHTML=`<thead><tr><th>Pos</th><th>Team</th><th class="n">Pts</th><t
 
 /* shared state from the database */
 const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
-let members=[],myId=null,db=null,dbState="loading";
+let members=[],myId=null,myEmail="",sb=null,dbState="loading";
 const mine=()=>members.find(m=>m.id===myId);
 const claimedBy=d=>members.find(m=>m.driver===d);
 const vote=(d,r)=>{const m=claimedBy(d);return m&&m.votes?m.votes[r]:undefined};
@@ -361,7 +367,9 @@ const renderDlg=()=>{if(openR==null)return;const [r,n,c,sp]=CAL.find(x=>x[0]===o
   }else{
     h+=`<div class="hl"><div><small>Lights out</small><b>${esc(DATES[r]||"TBA")}</b></div><div><small>Format</small><b>${sp?"Sprint + race":"Race"}</b></div></div>`;
     const m=mine();
-    if(dbState!=="ok")h+=`<p class="msg">${dbState==="loading"?"Loading attendance…":"Voting on the site opens soon. For now, vote in the WhatsApp poll."}</p>`;
+    if(dbState==="loading")h+=`<p class="msg">Loading attendance…</p>`;
+    else if(dbState==="off")h+=`<p class="msg">Voting is unavailable right now. Use the WhatsApp poll.</p>`;
+    else if(dbState==="out")h+=`<p class="msg"><a href="#me" id="toLogin">Log in on the My driver page</a> to vote.</p>`;
     else if(!m)h+=`<p class="msg">Link your driver in the My driver section first, then you can vote here.</p>`;
     else{const v=(m.votes||{})[r];h+=`<div><p class="msg" style="margin-bottom:8px">${esc(m.driver)}, are you racing?</p><div class="btns"><button class="btn in" data-v="in" aria-pressed="${v==="in"}">I'm racing</button><button class="btn out" data-v="out" aria-pressed="${v==="out"}">Can't make it</button></div></div>`;}
     const col=k=>ROSTER.filter(d=>(vote(d,r)||"none")===k);
@@ -375,18 +383,22 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("close",()=>{openR=null});
 let saving=false;
 const setVote=async(r,v)=>{const m=mine();if(!m||saving)return;saving=true;const votes={...(m.votes||{})};votes[r]=v;
-  try{await db.collection("members").doc(myId).set({driver:m.driver,votes});m.votes=votes;}catch(err){alert0("Couldn't save your vote. Try again.");}
+  try{const {error}=await sb.from("votes").upsert({user_id:myId,round:r,status:v,updated_at:new Date().toISOString()},{onConflict:"user_id,round"});if(error)throw error;m.votes=votes;}catch(err){alert0("Couldn't save your vote. Try again.");}
   saving=false;renderAll();};
-$("dlgB").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b&&openR)setVote(openR,b.dataset.v);});
+$("dlgB").addEventListener("click",e=>{if(e.target.id==="toLogin"){dlg.close();return;}const b=e.target.closest("button[data-v]");if(b&&openR)setVote(openR,b.dataset.v);});
 const alert0=t=>{const p=document.createElement("p");p.className="msg";p.style.color="#ff8a85";p.textContent=t;$("dlgB").prepend(p);};
 
 /* my driver */
 const renderMe=()=>{const box=$("meBox");
   if(dbState==="loading"){box.innerHTML='<p class="msg">Connecting to the league database…</p>';return;}
-  if(dbState!=="ok"){box.innerHTML='<div class="mecard"><p class="msg">Driver logins are coming soon. You will link your account here, vote on attendance and see your personal championship view.</p></div>';return;}
+  if(dbState==="off"){box.innerHTML='<div class="mecard"><p class="msg">Can\'t reach the league database right now. Refresh the page in a minute.</p></div>';return;}
+  if(dbState==="out"){box.innerHTML=`<div class="me"><div class="mecard"><h3>Log in</h3><p class="msg" style="margin:6px 0 14px">First time here? Enter your email, choose a password and tap Create account.</p>
+    <form class="form" id="lg"><label>Email<input class="f" id="lgE" type="email" autocomplete="email" required></label><label>Password<input class="f" id="lgP" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div class="btns"><button class="btn go" type="submit" data-a="in">Log in</button><button class="btn" type="submit" data-a="up">Create account</button></div><p class="err" id="lgM" role="status"></p></form></div>
+    <div class="mecard"><h3>What you get</h3><div class="rows" style="margin-top:8px"><div><span>Vote on attendance for every round</span><span></span></div><div><span>Your position and the gap to the car ahead</span><span></span></div><div><span>Your teammate battle</span><span></span></div><div><span>Your next three races</span><span></span></div></div><p class="msg" style="margin-top:12px">Forgot your password? Ask an admin to reset it.</p></div></div>`;return;}
   const m=mine();
   if(!m){const free=ROSTER.filter(d=>!claimedBy(d));
-    box.innerHTML=`<div class="mecard"><h3>Who are you?</h3><p class="msg" style="margin:6px 0 12px">Pick your driver. Each driver can only be linked to one account.</p><div class="btns"><label for="pick" class="msg" style="align-self:center">Driver</label><select id="pick">${free.map(d=>`<option>${esc(d)}</option>`).join("")}</select><button class="btn go" id="claim">This is me</button></div></div>`;return;}
+    box.innerHTML=`<div class="mecard"><h3>Who are you?</h3><p class="msg" style="margin:6px 0 12px">Pick your driver. Each driver can only be linked to one account, and you can only pick once.</p><div class="btns"><label for="pick" class="msg" style="align-self:center">Driver</label><select id="pick">${free.map(d=>`<option>${esc(d)}</option>`).join("")}</select><button class="btn go" id="claim">This is me</button></div><p class="err" id="clM" role="status"></p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div>`;return;}
   const d=m.driver,pos=dList.indexOf(d),t=curTeam[d],mate=(GRID.find(g=>g[0]===t)||[,[]])[1].find(x=>x&&x!==d);
   const ahead=pos>0?dList[pos-1]:null,behind=dList[pos+1];
   const nextRs=left.slice(0,3);
@@ -399,13 +411,23 @@ const renderMe=()=>{const box=$("meBox");
       <div><span>Rounds you've confirmed</span><span>${att}</span></div>
     </div></div>
     <div class="mecard"><h3>Your next races</h3><div class="rows" style="margin-top:8px">${nextRs.map(([r,n])=>{const v=(m.votes||{})[r];return `<div><span>R${r} ${esc(n)} · ${esc(DATES[r]||"")}</span><span>${v==="in"?"Racing":v==="out"?"Out":`<button class="btn" data-open="${r}" style="min-height:36px">Vote</button>`}</span></div>`}).join("")}</div>
-    <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p></div></div>`;};
+    <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div></div>`;};
 $("meBox").addEventListener("click",async e=>{
   if(e.target.id==="claim"){const d=$("pick").value;if(!ROSTER.includes(d)||claimedBy(d))return;e.target.disabled=true;
-    try{await db.collection("members").doc(myId).set({driver:d,votes:{}});members=members.filter(x=>x.id!==myId).concat([{id:myId,driver:d,votes:{}}]);}catch(err){e.target.disabled=false;}
-    renderAll();}
+    const {error}=await sb.from("members").insert({user_id:myId,driver:d});
+    if(error){e.target.disabled=false;$("clM").textContent=error.code==="23505"?"That driver was just taken, or you've already picked one. Refresh the page.":"Couldn't save. Try again.";return;}
+    await load();renderAll();}
+  if(e.target.id==="lgOut"){await sb.auth.signOut();}
   const o=e.target.closest("[data-open]");if(o){openR=+o.dataset.open;renderDlg();dlg.showModal();}
 });
+$("meBox").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;if(f.id!=="lg")return;
+  const a=(e.submitter&&e.submitter.dataset.a)||"in",email=$("lgE").value.trim(),password=$("lgP").value,msg=$("lgM");
+  f.querySelectorAll("button").forEach(b=>b.disabled=true);msg.textContent=a==="up"?"Creating your account…":"Logging in…";
+  const res=a==="up"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  f.querySelectorAll("button").forEach(b=>b.disabled=false);
+  if(res.error){const m=res.error.message||"";msg.textContent=/invalid login/i.test(m)?"Wrong email or password. New here? Tap Create account.":/already registered/i.test(m)?"That email already has an account. Tap Log in.":/password/i.test(m)?"Password must be at least 6 characters.":"Something went wrong: "+m;return;}
+  if(a==="up"&&!res.data.session){msg.textContent="Account created. Check your email to confirm it, then log in.";return;}
+  msg.textContent="";});
 const renderAll=()=>{renderCal();renderMe();renderDlg();};
 
 
@@ -417,8 +439,21 @@ const route=()=>{const p=PAGES.includes(location.hash.slice(1))?location.hash.sl
   window.scrollTo(0,0);if(p==="home")draw();};
 window.addEventListener("hashchange",route);route();
 $("latest").textContent=NEWS[0][1];
-/* connect: voting and profiles arrive with the login system (Supabase) */
-dbState="off";renderAll();
+/* connect to Supabase (logins, profiles, votes) */
+const SB_URL="https://ytzehevumegkapstjgou.supabase.co",SB_KEY="sb_publishable__J_686BCBSnagFqRvlOTQA_xDSKDal_";
+const load=async()=>{const [m,v]=await Promise.all([sb.from("members").select("user_id,driver"),sb.from("votes").select("user_id,round,status")]);
+  if(m.error||v.error)throw m.error||v.error;
+  const map={};(m.data||[]).forEach(x=>{if(ROSTER.includes(x.driver))map[x.user_id]={id:x.user_id,driver:x.driver,votes:{}}});
+  (v.data||[]).forEach(x=>{const mm=map[x.user_id];if(mm&&(x.status==="in"||x.status==="out"))mm.votes[+x.round]=x.status});
+  members=Object.values(map);};
+const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||"":"";dbState=myId?"ok":"out";};
+(async()=>{try{
+  if(!window.supabase||!window.supabase.createClient)throw new Error("no lib");
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  const {data}=await sb.auth.getSession();await load();setUser(data.session);renderAll();
+  sb.auth.onAuthStateChange((ev,s)=>{setUser(s);load().then(renderAll,renderAll);});
+  setInterval(()=>{if(!document.hidden)load().then(()=>{renderCal();renderDlg();if(dbState==="ok"&&!$("meBox").contains(document.activeElement))renderMe();},()=>{})},60000);
+}catch(err){dbState="off";renderAll();}})();
 
 /* grid */
 $("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li><span>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</span><span>${drv[d]} pts</span></li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");
