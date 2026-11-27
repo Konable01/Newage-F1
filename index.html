@@ -139,6 +139,20 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .go-card:hover,.go-card:focus-visible{border-color:var(--red);outline:none}
 .go-card b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:22px}
 .go-card span{color:var(--mute);font-size:14px}
+.adm{display:grid;gap:16px}
+.adm .mecard h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.adm .mecard h3 small{font:600 14px Barlow,sans-serif;color:var(--mute);font-style:normal}
+.arow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.arow .who{display:grid}
+.arow .who small{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.btn.sm{min-height:40px;padding:0 12px;font-size:15px}
+.btn.ok{background:#123d26;border-color:#2fbf71;color:#bff3d4}
+.btn.bad[data-armed]{background:#3d1214;border-color:var(--red);color:#ffc9c7}
+textarea.f{font:16px/1.5 Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:120px;resize:vertical}
+.two-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.two-a{grid-template-columns:minmax(0,1fr)}}
+.pend{background:linear-gradient(135deg,#2b2410,var(--panel))}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -147,7 +161,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#grid">Grid</a><a href="#rules">Rules</a><a href="#news">News</a></div></div></nav>
+<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#grid">Grid</a><a href="#rules">Rules</a><a href="#news">News</a><a href="#admin" id="navAdmin" hidden>Admin</a></div></div></nav>
 
 <header class="hero band page" id="home"><div class="wrap">
   <div class="top">
@@ -215,6 +229,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section class="band page" id="news"><div class="wrap">
   <div class="sec-head"><h2>Paddock Journal</h2><p>League news and stories.</p></div>
   <div class="news" id="newsList"></div>
+</div></section>
+
+<section class="band page" id="admin"><div class="wrap">
+  <div class="sec-head"><h2>Admin</h2><p>Approve drivers, keep the grid tidy, check attendance and post news.</p></div>
+  <div id="adminBox"><p class="msg">Loading…</p></div>
 </div></section>
 
 <footer class="band"><div class="wrap"><span>New Age F1 League · Season 8 · F1 2026</span><span>Run by the league admins. The fight continues.</span></div></footer>
@@ -341,10 +360,10 @@ $("con").innerHTML=`<thead><tr><th>Pos</th><th>Team</th><th class="n">Pts</th><t
 
 /* shared state from the database */
 const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
-let members=[],myId=null,myEmail="",sb=null,dbState="loading";
-const mine=()=>members.find(m=>m.id===myId);
+let members=[],allMembers=[],dbNews=[],contacts={},isAdmin=false,myId=null,myEmail="",sb=null,dbState="loading";
+const mine=()=>allMembers.find(m=>m.id===myId);
 const claimedBy=d=>members.find(m=>m.driver===d);
-const vote=(d,r)=>{const m=claimedBy(d);return m&&m.votes?m.votes[r]:undefined};
+const vote=(d,r)=>{const m=claimedBy(d);return m&&m.status==="approved"&&m.votes?m.votes[r]:undefined};
 
 /* calendar */
 const renderCal=()=>{$("cal").innerHTML=CAL.map(([r,n,c,sp])=>{const isDone=done.has(r),isNext=nextR&&r===nextR[0];const w=wins[r]||KNOWN_WINNERS[r];
@@ -371,6 +390,7 @@ const renderDlg=()=>{if(openR==null)return;const [r,n,c,sp]=CAL.find(x=>x[0]===o
     else if(dbState==="off")h+=`<p class="msg">Voting is unavailable right now. Use the WhatsApp poll.</p>`;
     else if(dbState==="out")h+=`<p class="msg"><a href="#me" id="toLogin">Log in on the My driver page</a> to vote.</p>`;
     else if(!m)h+=`<p class="msg">Link your driver in the My driver section first, then you can vote here.</p>`;
+    else if(m.status!=="approved")h+=`<p class="msg">${m.status==="pending"?"Your driver request is waiting for an admin. You can vote once you're approved.":"Your account can't vote. Contact an admin."}</p>`;
     else{const v=(m.votes||{})[r];h+=`<div><p class="msg" style="margin-bottom:8px">${esc(m.driver)}, are you racing?</p><div class="btns"><button class="btn in" data-v="in" aria-pressed="${v==="in"}">I'm racing</button><button class="btn out" data-v="out" aria-pressed="${v==="out"}">Can't make it</button></div></div>`;}
     const col=k=>ROSTER.filter(d=>(vote(d,r)||"none")===k);
     const li=a=>a.length?a.map(d=>`<li>${esc(d)}${RESERVES.includes(d)?' <span class="tag">Reserve</span>':''}</li>`).join(""):'<li class="msg">Nobody yet</li>';
@@ -398,7 +418,10 @@ const renderMe=()=>{const box=$("meBox");
     <div class="mecard"><h3>What you get</h3><div class="rows" style="margin-top:8px"><div><span>Vote on attendance for every round</span><span></span></div><div><span>Your position and the gap to the car ahead</span><span></span></div><div><span>Your teammate battle</span><span></span></div><div><span>Your next three races</span><span></span></div></div><p class="msg" style="margin-top:12px">Forgot your password? Ask an admin to reset it.</p></div></div>`;return;}
   const m=mine();
   if(!m){const free=ROSTER.filter(d=>!claimedBy(d));
-    box.innerHTML=`<div class="mecard"><h3>Who are you?</h3><p class="msg" style="margin:6px 0 12px">Pick your driver. Each driver can only be linked to one account, and you can only pick once.</p><div class="btns"><label for="pick" class="msg" style="align-self:center">Driver</label><select id="pick">${free.map(d=>`<option>${esc(d)}</option>`).join("")}</select><button class="btn go" id="claim">This is me</button></div><p class="err" id="clM" role="status"></p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div>`;return;}
+    box.innerHTML=`<div class="mecard"><h3>Who are you?</h3><p class="msg" style="margin:6px 0 12px">Pick your driver. An admin checks every request before your profile unlocks. Each driver can only be linked to one account.</p><div class="btns"><label for="pick" class="msg" style="align-self:center">Driver</label><select id="pick">${free.map(d=>`<option>${esc(d)}</option>`).join("")}</select><button class="btn go" id="claim">Send request</button></div><p class="err" id="clM" role="status"></p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div>`;return;}
+  const outBtn=`<p class="msg" style="margin-top:12px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p>`;
+  if(m.status==="pending"){box.innerHTML=`<div class="mecard pend"><h3>Request sent</h3><p class="msg" style="margin-top:8px">You asked to be linked to <b style="color:var(--ink)">${esc(m.driver)}</b>. An admin will approve it soon, then your profile and voting unlock. If you picked the wrong driver, tell an admin.</p>${outBtn}</div>`;return;}
+  if(m.status==="blocked"){box.innerHTML=`<div class="mecard"><h3>Account not linked</h3><p class="msg" style="margin-top:8px">This account can't be linked to a driver. If you think that's a mistake, contact a league admin.</p>${outBtn}</div>`;return;}
   const d=m.driver,pos=dList.indexOf(d),t=curTeam[d],mate=(GRID.find(g=>g[0]===t)||[,[]])[1].find(x=>x&&x!==d);
   const ahead=pos>0?dList[pos-1]:null,behind=dList[pos+1];
   const nextRs=left.slice(0,3);
@@ -415,7 +438,7 @@ const renderMe=()=>{const box=$("meBox");
 $("meBox").addEventListener("click",async e=>{
   if(e.target.id==="claim"){const d=$("pick").value;if(!ROSTER.includes(d)||claimedBy(d))return;e.target.disabled=true;
     const {error}=await sb.from("members").insert({user_id:myId,driver:d});
-    if(error){e.target.disabled=false;$("clM").textContent=error.code==="23505"?"That driver was just taken, or you've already picked one. Refresh the page.":"Couldn't save. Try again.";return;}
+    if(error){e.target.disabled=false;$("clM").textContent=error.code==="23505"?"That driver already has a request or an account. If it's you, tell an admin.":"Couldn't save. Try again.";return;}
     await load();renderAll();}
   if(e.target.id==="lgOut"){await sb.auth.signOut();}
   const o=e.target.closest("[data-open]");if(o){openR=+o.dataset.open;renderDlg();dlg.showModal();}
@@ -428,31 +451,87 @@ $("meBox").addEventListener("submit",async e=>{e.preventDefault();const f=e.targ
   if(res.error){const m=res.error.message||"";msg.textContent=/invalid login/i.test(m)?"Wrong email or password. New here? Tap Create account.":/already registered/i.test(m)?"That email already has an account. Tap Log in.":/password/i.test(m)?"Password must be at least 6 characters.":"Something went wrong: "+m;return;}
   if(a==="up"&&!res.data.session){msg.textContent="Account created. Check your email to confirm it, then log in.";return;}
   msg.textContent="";});
-const renderAll=()=>{renderCal();renderMe();renderDlg();};
+const renderAll=()=>{renderCal();renderMe();renderDlg();renderNews();if(!$("adminBox").contains(document.activeElement))renderAdmin();};
 
+
+/* admin */
+const fmtT=t=>{try{return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}};
+const attText=r=>{const c=CAL.find(x=>x[0]===r);const g=k=>ROSTER.filter(d=>(vote(d,r)||"none")===k);
+  return `R${r} ${c[1]} · ${DATES[r]||""}\n✅ Racing (${g("in").length}): ${g("in").join(", ")||"-"}\n❌ Out (${g("out").length}): ${g("out").join(", ")||"-"}\n⏳ No reply (${g("none").length}): ${g("none").join(", ")||"-"}`;};
+const renderAdmin=()=>{const box=$("adminBox");
+  if(dbState==="loading"){box.innerHTML='<p class="msg">Loading…</p>';return;}
+  if(!isAdmin){box.innerHTML='<div class="mecard"><p class="msg">This page is for league admins. Log in on the My driver page with an admin account.</p></div>';return;}
+  const by=s=>allMembers.filter(m=>m.status===s).sort((a,b)=>a.driver.localeCompare(b.driver));
+  const pend=by("pending"),appr=by("approved"),blk=by("blocked");
+  const taken=new Set(members.map(m=>m.driver)),missing=ROSTER.filter(d=>!taken.has(d));
+  const who=m=>`<div class="who"><b>${esc(m.driver)}</b><small>${esc(contacts[m.id]||"email hidden")} · ${esc(fmtT(m.at))}</small></div>`;
+  const b=(act,id,label,cls="")=>`<button class="btn sm ${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
+  const nr=nextR?nextR[0]:null;
+  box.innerHTML=`<div class="adm">
+   <div class="mecard${pend.length?" pend":""}"><h3>Driver requests <small>${pend.length} waiting</small></h3>
+    ${pend.length?pend.map(m=>`<div class="arow">${who(m)}<div class="btns">${b("approve",m.id,"Approve","ok")}${b("reject",m.id,"Reject","bad")}${b("block",m.id,"Block","bad")}</div></div>`).join(""):'<p class="msg" style="margin-top:8px">No requests waiting.</p>'}
+    <p class="msg" style="margin-top:8px">Reject frees the driver so the real one can request it. Block stops that account from ever linking a driver.</p></div>
+   <div class="two-a">
+    <div class="mecard"><h3>Linked drivers <small>${appr.length} of ${ROSTER.length}</small></h3>
+     ${appr.map(m=>`<div class="arow">${who(m)}<div class="btns">${b("unlink",m.id,"Unlink","bad")}${b("block",m.id,"Block","bad")}</div></div>`).join("")||'<p class="msg">None yet.</p>'}
+     <p class="msg" style="margin-top:10px"><b style="color:var(--ink)">Not signed up yet:</b> ${esc(missing.join(", ")||"everyone is in")}</p></div>
+    <div class="mecard"><h3>Attendance ${nr?"· R"+nr+" "+esc(nextR[1]):""}</h3>
+     ${nr?`<pre style="white-space:pre-wrap;margin:10px 0;font:15px/1.6 Barlow,sans-serif;color:#cdd1db">${esc(attText(nr))}</pre><div class="btns"><button class="btn go sm" id="copyAtt">Copy for WhatsApp</button></div><p class="msg" id="copyMsg" style="margin-top:6px"></p>`:'<p class="msg">Season complete.</p>'}</div>
+   </div>
+   <div class="two-a">
+    <div class="mecard"><h3>Post news</h3>
+     <form class="form" id="newsForm" style="max-width:none;margin-top:10px"><label>Type<select id="nwK"><option>News</option><option>Race report</option><option>Transfer news</option><option>Announcement</option><option>Stewards</option></select></label>
+      <label>Headline<input class="f" id="nwT" maxlength="120" required></label><label>Story<textarea class="f" id="nwB" maxlength="2000" required></textarea></label>
+      <div class="btns"><button class="btn go" type="submit">Publish</button></div><p class="err" id="nwM" role="status"></p></form></div>
+    <div class="mecard"><h3>Posted news <small>${dbNews.length}</small></h3>
+     ${dbNews.map(n=>`<div class="arow"><div class="who"><b>${esc(n.title)}</b><small>${esc(n.kind)} · ${esc(fmtT(n.created_at))}</small></div>${b("delnews",n.id,"Delete","bad")}</div>`).join("")||'<p class="msg" style="margin-top:8px">Nothing posted from here yet.</p>'}</div>
+   </div>
+   ${blk.length?`<div class="mecard"><h3>Blocked <small>${blk.length}</small></h3>${blk.map(m=>`<div class="arow">${who(m)}${b("unblock",m.id,"Unblock")}</div>`).join("")}</div>`:""}
+   <p class="msg">Results, the grid, dates and rules are updated by Claude. Send the details in the chat.</p>
+  </div>`;};
+$("adminBox").addEventListener("click",async e=>{
+  if(e.target.id==="copyAtt"){const t=attText(nextR[0]);try{await navigator.clipboard.writeText(t);$("copyMsg").textContent="Copied. Paste it in Announcements.";}catch(err){$("copyMsg").textContent="Copy blocked by the browser. Select the text above and copy it.";}return;}
+  const bt=e.target.closest("button[data-act]");if(!bt)return;const act=bt.dataset.act,id=bt.dataset.id;
+  if(bt.classList.contains("bad")&&!bt.dataset.armed){bt.dataset.armed="1";bt.textContent="Sure?";setTimeout(()=>{if(bt.isConnected){delete bt.dataset.armed;renderAdmin();}},4000);return;}
+  bt.disabled=true;let res;
+  if(act==="approve")res=await sb.from("members").update({status:"approved"}).eq("user_id",id);
+  else if(act==="block")res=await sb.from("members").update({status:"blocked"}).eq("user_id",id);
+  else if(act==="reject"||act==="unlink"||act==="unblock")res=await sb.from("members").delete().eq("user_id",id);
+  else if(act==="delnews")res=await sb.from("news").delete().eq("id",+id);
+  if(res&&res.error){bt.disabled=false;bt.textContent="Failed";return;}
+  await load();renderAll();});
+$("adminBox").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id!=="newsForm")return;
+  const kind=$("nwK").value,title=$("nwT").value.trim(),body=$("nwB").value.trim();if(!title||!body)return;
+  $("nwM").textContent="Publishing…";const {error}=await sb.from("news").insert({kind,title,body});
+  if(error){$("nwM").textContent="Couldn't publish. Try again.";return;}
+  $("nwT").value="";$("nwB").value="";$("nwM").textContent="Published.";await load();renderNews();setTimeout(renderAdmin,1500);});
 
 /* pages */
-const PAGES=["home","me","standings","calendar","grid","rules","news"];
+const PAGES=["home","me","standings","calendar","grid","rules","news","admin"];
 const route=()=>{const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
   document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   window.scrollTo(0,0);if(p==="home")draw();};
 window.addEventListener("hashchange",route);route();
-$("latest").textContent=NEWS[0][1];
 /* connect to Supabase (logins, profiles, votes) */
 const SB_URL="https://ytzehevumegkapstjgou.supabase.co",SB_KEY="sb_publishable__J_686BCBSnagFqRvlOTQA_xDSKDal_";
-const load=async()=>{const [m,v]=await Promise.all([sb.from("members").select("user_id,driver"),sb.from("votes").select("user_id,round,status")]);
+const load=async()=>{const [m,v,n]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50)]);
   if(m.error||v.error)throw m.error||v.error;
-  const map={};(m.data||[]).forEach(x=>{if(ROSTER.includes(x.driver))map[x.user_id]={id:x.user_id,driver:x.driver,votes:{}}});
+  const map={};(m.data||[]).forEach(x=>{if(ROSTER.includes(x.driver)&&["pending","approved","blocked"].includes(x.status))map[x.user_id]={id:x.user_id,driver:x.driver,status:x.status,at:x.created_at,votes:{}}});
   (v.data||[]).forEach(x=>{const mm=map[x.user_id];if(mm&&(x.status==="in"||x.status==="out"))mm.votes[+x.round]=x.status});
-  members=Object.values(map);};
+  allMembers=Object.values(map);members=allMembers.filter(x=>x.status!=="blocked");
+  dbNews=n.error?[]:(n.data||[]);
+  isAdmin=false;contacts={};
+  if(myId){const a=await sb.from("admins").select("user_id").eq("user_id",myId);isAdmin=!a.error&&(a.data||[]).length>0;
+    if(isAdmin){const c=await sb.from("member_contacts").select("user_id,email");(c.data||[]).forEach(x=>contacts[x.user_id]=x.email||"");}}
+  $("navAdmin").hidden=!isAdmin;};
 const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||"":"";dbState=myId?"ok":"out";};
 (async()=>{try{
   if(!window.supabase||!window.supabase.createClient)throw new Error("no lib");
   sb=window.supabase.createClient(SB_URL,SB_KEY);
-  const {data}=await sb.auth.getSession();await load();setUser(data.session);renderAll();
+  const {data}=await sb.auth.getSession();setUser(data.session);await load();renderAll();
   sb.auth.onAuthStateChange((ev,s)=>{setUser(s);load().then(renderAll,renderAll);});
-  setInterval(()=>{if(!document.hidden)load().then(()=>{renderCal();renderDlg();if(dbState==="ok"&&!$("meBox").contains(document.activeElement))renderMe();},()=>{})},60000);
+  setInterval(()=>{if(!document.hidden)load().then(()=>{renderCal();renderDlg();if(dbState==="ok"&&!$("meBox").contains(document.activeElement))renderMe();renderNews();if(!$("adminBox").contains(document.activeElement))renderAdmin();},()=>{})},60000);
 }catch(err){dbState="off";renderAll();}})();
 
 /* grid */
@@ -465,7 +544,10 @@ $("ptRace").innerHTML=RACE.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("
 $("ptSprint").innerHTML=SPRINT.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("");
 
 /* news */
-$("newsList").innerHTML=NEWS.map(([k,h,b])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(b)}</p></article>`).join("");
+const renderNews=()=>{const all=[...dbNews.map(x=>[x.kind,x.title,x.body]),...NEWS];
+  $("newsList").innerHTML=all.map(([k,h,b])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(b)}</p></article>`).join("");
+  const l=$("latest");if(l)l.textContent=all[0][1];};
+renderNews();
 }
 </script>
 </body>
