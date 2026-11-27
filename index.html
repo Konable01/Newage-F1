@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Age F1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a premium league hub in the Paddock Journal identity
+   IDEA the timing tower and pit wall screens of an F1 broadcast
+   PICTURE the title fight drawn as a straight: the top six placed along a points track, gap to the leader marked
+   COLOUR charcoal and deep navy ground, F1 red accent, gold for leaders, team colours on dots
+   TYPE Barlow Condensed italic 800 display + Barlow text
+   LAYOUT hero band with next round + title-fight track full width, then sections stacked; phone stacks the same order */
+:root{color-scheme:dark;--bg:#0b0d13;--panel:#131722;--line:#252b3a;--ink:#f2f3f6;--mute:#9aa1b2;--red:#e10600;--gold:#e8b941;--navy:#0f1a33}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,.disp{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font-size:24px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);height:56px}
+.logo{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:26px;white-space:nowrap;text-decoration:none}
+.logo b{color:var(--red)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.links a{flex:none;text-decoration:none;font-weight:600;font-size:15px;padding:12px 12px;border-radius:6px;color:var(--mute)}
+.links a:hover,.links a:focus-visible{color:var(--ink);background:var(--panel);outline:none}
+.hero{background:radial-gradient(120% 140% at 85% 0%,#3a0a0c 0%,transparent 55%),linear-gradient(180deg,var(--navy),var(--bg));border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:28px}
+.top h1{font-size:clamp(44px,7vw,72px)}
+.top h1 span{color:var(--red)}
+.sub{color:var(--mute);margin:8px 0 0}
+.next{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px;min-width:240px}
+.next small{color:var(--mute);font-size:14px}
+.next .disp{font-size:34px;display:block}
+.next .tbc{color:var(--gold);font-weight:600;font-size:15px}
+.track{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px 8px}
+.track header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.track header p{margin:0;color:var(--mute);font-size:15px}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:16px}
+.stat{border-top:2px solid var(--line);padding-top:10px}
+.stat .disp{font-size:32px;display:block}
+.stat small{color:var(--mute);font-size:14px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head p{margin:0;color:var(--mute);max-width:60ch}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.pos{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:20px;width:44px}
+tr.p1 td.pos{color:var(--gold)}
+tr.out td{color:var(--mute)}
+.pts{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:20px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--mute);margin-left:6px;white-space:nowrap}
+.tag.new{background:#2a1416;color:#ff8a85}
+.tag.sp{background:#2b2410;color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.note{color:var(--mute);font-size:14px;margin:10px 4px 0}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rnd{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 10px}
+.rnd .r{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:28px;color:var(--mute);grid-row:span 2}
+.rnd b{font-weight:600}
+.rnd small{color:var(--mute);font-size:14px}
+.rnd.done .r{color:var(--ink)}
+.rnd.nextup{border-color:var(--red);background:linear-gradient(135deg,#2a0d10,var(--panel))}
+.rnd.nextup .r{color:var(--red)}
+.brk{grid-column:1/-1;color:var(--mute);font-size:14px;padding:4px 2px;border-bottom:1px dashed var(--line)}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.team h3{display:flex;align-items:center;font-size:22px}
+.team ul{list-style:none;padding:0;margin:8px 0 0}
+.team li{padding:4px 0;display:flex;justify-content:space-between;gap:8px}
+.team li span:last-child{color:var(--mute);white-space:nowrap}
+.vac{color:var(--mute);font-style:italic}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.rule p{margin:8px 0 0;color:#cdd1db}
+.ptab{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ptab span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:14px;white-space:nowrap}
+.ptab span b{color:var(--gold)}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.story{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.story small{color:var(--red);font-weight:600;font-size:14px}
+.story h3{font-size:28px}
+.story p{margin:0;color:#cdd1db}
+button.rnd{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+button.rnd:hover,button.rnd:focus-visible{border-color:var(--mute);outline:none}
+.rnd .rsvp{grid-column:2;font-size:13px;color:var(--gold)}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.in[aria-pressed=true]{background:#123d26;border-color:#2fbf71;color:#bff3d4}
+.btn.out[aria-pressed=true]{background:#3d1214;border-color:var(--red);color:#ffc9c7}
+.btn.go{background:var(--red);border-color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.dlg-h{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.dlg-h h2{font-size:36px}
+.dlg-b{padding:16px 20px 22px;display:grid;gap:16px}
+.x{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:44px;height:44px;font-size:22px;cursor:pointer;flex:none}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.hl div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hl small{color:var(--mute);font-size:13px;display:block}
+.hl b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-size:24px}
+.att{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.att h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.att ul{list-style:none;margin:0;padding:0;font-size:15px}
+.att li{padding:2px 0}
+.msg{color:var(--mute);font-size:15px;margin:0}
+.me{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.mecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.big{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:900;font-size:clamp(56px,9vw,84px);line-height:1}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rows div span:last-child{white-space:nowrap;font-weight:600}
+@media(max-width:600px){.att{grid-template-columns:minmax(0,1fr)}.me{grid-template-columns:minmax(0,1fr)}}
+.page{display:none}
+.page.on{display:block}
+.links a[aria-current=page]{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--red)}
+.go-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:20px}
+.go-card{display:flex;flex-direction:column;gap:2px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:44px}
+.go-card:hover,.go-card:focus-visible{border-color:var(--red);outline:none}
+.go-card b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:22px}
+.go-card span{color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.next{min-width:0}.fig{height:340px}table{font-size:14px}th,td{padding:7px 5px}.hide-s{display:none}.links a{padding:12px 8px}}
+@media(prefers-reduced-motion:no-preference){.car{transition:transform .9s cubic-bezier(.2,.8,.2,1)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#grid">Grid</a><a href="#rules">Rules</a><a href="#news">News</a></div></div></nav>
+
+<header class="hero band page" id="home"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>New Age F1 <span>Season 8</span></h1>
+      <p class="sub" id="heroSub"></p>
+    </div>
+    <div class="next" id="nextBox"></div>
+  </div>
+  <div class="track">
+    <header><h3>The title fight</h3><p id="trackNote"></p></header>
+    <div class="fig" id="fig"><svg id="trk" role="img" aria-label="Top six drivers placed by points"></svg></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="go-row">
+    <a class="go-card" href="#calendar"><b>Calendar</b><span>Results and attendance votes</span></a>
+    <a class="go-card" href="#me"><b>My driver</b><span>Your position and next races</span></a>
+    <a class="go-card" href="#standings"><b>Standings</b><span>Drivers and constructors</span></a>
+    <a class="go-card" href="#news"><b>Paddock Journal</b><span id="latest">Latest news</span></a>
+  </div>
+</div></header>
+
+<section class="band page" id="me"><div class="wrap">
+  <div class="sec-head"><h2>My driver</h2><p>Link your account to your driver once. Then mark your attendance and see where you stand.</p></div>
+  <div id="meBox"><p class="msg">Connecting to the league database…</p></div>
+</div></section>
+
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dlg-h"><div><small id="dlgK" style="color:var(--mute)"></small><h2 id="dlgT"></h2></div><button class="x" id="dlgX" aria-label="Close">×</button></div><div class="dlg-b" id="dlgB"></div></dialog>
+
+<section class="band page" id="standings"><div class="wrap">
+  <div class="sec-head"><h2>Championship standings</h2><p id="stdNote"></p></div>
+  <div class="two">
+    <div><h3 style="margin-bottom:8px">Drivers</h3><div class="panel scroll"><table id="drv"></table></div></div>
+    <div><h3 style="margin-bottom:8px">Constructors</h3><div class="panel scroll"><table id="con"></table></div>
+    <p class="note">Constructor points stay with the team a driver scored them for, so a team's total can differ from its current drivers' points.</p></div>
+  </div>
+</div></section>
+
+<section class="band page" id="calendar" style="background:var(--navy)"><div class="wrap">
+  <div class="sec-head"><h2>Calendar and results</h2><p>16 rounds, 4 sprint weekends. Dates for the second half will be posted in Announcements and added here.</p></div>
+  <div class="cal" id="cal"></div>
+</div></section>
+
+<section class="band page" id="grid"><div class="wrap">
+  <div class="sec-head"><h2>The grid</h2><p>Line-ups for the second half of the season.</p></div>
+  <div class="teams" id="teams"></div>
+  <div class="rules" style="margin-top:16px">
+    <div class="rule"><h3>Reserve drivers</h3><p id="reserves"></p></div>
+    <div class="rule"><h3>Driver changes</h3><p id="moves"></p></div>
+  </div>
+</div></section>
+
+<section class="band page" id="rules" style="background:var(--navy)"><div class="wrap">
+  <div class="sec-head"><h2>Rules</h2><p>The league's sporting rules. The full race regulations are being written up and will be added here.</p></div>
+  <div class="rules">
+    <div class="rule"><h3>Race points</h3><p>Top 10 score. One extra point for fastest lap if the driver finishes in the top 10.</p><div class="ptab" id="ptRace"></div></div>
+    <div class="rule"><h3>Sprint points</h3><p>Top 8 score on sprint weekends: Zandvoort, Imola, Brazil and Lusail.</p><div class="ptab" id="ptSprint"></div></div>
+    <div class="rule"><h3>Constructor points</h3><p>Points belong to the team the driver was racing for that day. When a driver changes team, their earlier points stay with the old team.</p></div>
+    <div class="rule"><h3>Car setups</h3><p>Fixed setups for everyone. Game: F1 2026.</p></div>
+    <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
+    <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
+  </div>
+</div></section>
+
+<section class="band page" id="news"><div class="wrap">
+  <div class="sec-head"><h2>Paddock Journal</h2><p>League news and stories.</p></div>
+  <div class="news" id="newsList"></div>
+</div></section>
+
+<footer class="band"><div class="wrap"><span>New Age F1 League · Season 8 · F1 2026</span><span>Run by the league admins. The fight continues.</span></div></footer>
+
+<script>
+{
+/* ===== LEAGUE DATA: edit here ===== */
+const TEAMS={
+  "Ferrari":"#e10600","Mercedes":"#27f4d2","Aston Martin":"#229971","Audi":"#c0c6cf","Red Bull":"#3671c6",
+  "Racing Bulls":"#6692ff","McLaren":"#ff8000","Alpine":"#ff87bc","Haas":"#b6babd","Cadillac":"#d4af37","Williams":"#64c4ff"
+};
+const GRID=[
+  ["Red Bull",["Deezy","Djaycee"]],["Mercedes",["Micha","Mase"]],["McLaren",["Edward","Tyrone"]],
+  ["Racing Bulls",["Silverbread","Hillarius"]],["Aston Martin",["Konable","Djeypix"]],["Audi",["Freddy","Raichu"]],
+  ["Ferrari",["Ian","Young Aaron"]],["Cadillac",["Romero","Nikkos"]],["Alpine",["Izzy","Araújo"]],
+  ["Haas",["César","João"]],["Williams",[null,null]]
+];
+const NEW=["Mase","César","João"];
+const RESERVES=["Sorandom","Kcreator"];
+const LEFT={"Killa":"Mercedes","Archie":"Haas"};
+/* Official standings after Round 8 (Imola) */
+const BASE_DRV={"Ian":137,"Micha":129,"Konable":93,"Raichu":73,"Djaycee":71,"Silverbread":42,"Hillarius":42,"Freddy":31,"Edward":31,"Djeypix":29,"Tyrone":25,"Araújo":14,"Izzy":13,"Young Aaron":9,"Killa":7,"Nikkos":5,"Deezy":0,"Romero":0,"Archie":0,"Sorandom":0};
+const BASE_ORDER=Object.keys(BASE_DRV);
+const BASE_CON={"Ferrari":146,"Mercedes":136,"Aston Martin":122,"Audi":104,"Red Bull":73,"Racing Bulls":64,"McLaren":56,"Alpine":27,"Haas":18,"Cadillac":5,"Williams":0};
+const CAL=[
+  [1,"Australia","Melbourne",0],[2,"Madrid","Madrid",0],[3,"Austria","Red Bull Ring",0],[4,"Zandvoort","Netherlands",1],
+  [5,"Baku","Baku City Circuit",0],[6,"Silverstone","Great Britain",0],[7,"Monza","Italy",0],[8,"Imola","Italy",1],
+  [9,"Japan","Suzuka",0],[10,"Texas","Austin",0],[11,"Miami","Miami",0],[12,"Brazil","Interlagos",1],
+  [13,"Bahrain","Sakhir",0],[14,"Lusail","Qatar",1],[15,"Jeddah","Jeddah Corniche",0],[16,"Abu Dhabi","Yas Marina",0]
+];
+/* Races every Monday, 22:30 UK. Round 9 = Mon 30 Nov 2026, then weekly. Override any round here. */
+const FIRST=Date.UTC(2026,10,30), OVERRIDE={};
+const DATES={};for(let r=9;r<=16;r++){const d=new Date(FIRST+(r-9)*7*864e5);DATES[r]=OVERRIDE[r]||d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" · 22:30 UK";}
+/* What we know about rounds without full results */
+const HIGHLIGHTS={
+  6:{winner:"Konable",note:"Konable's first career win, on a risky strategy. Nikkos scored his first points."},
+  8:{winner:"Silverbread",fl:"Silverbread · 1:18.625",gain:"Silverbread · +6",note:"Sprint weekend. Racing Bulls scored 42 points."}
+};
+const KNOWN_WINNERS={4:"Ian",5:"Ian",6:"Konable",7:"Raichu",8:"Silverbread"};
+/* Past classifications (display only: already counted in the Round 8 standings).
+   Team = the team the driver raced for that day. dnf = classified but scored 0. */
+const F="Ferrari",M="Mercedes",AM="Aston Martin",AU="Audi",RBR="Red Bull",VC="Racing Bulls",MC="McLaren",AL="Alpine",HA="Haas",CA="Cadillac";
+const HISTORY=[
+  {round:4,type:"sprint",order:[["Ian",F],["Micha",M],["Djaycee",RBR],["Killa",M],["Freddy",AU],["Edward",MC],["Hillarius",VC],["Izzy",AL],["Djeypix",AM],["Kcreator",AL],["Nikkos",CA],["im special",F],["Konable",AM]]},
+  {round:4,type:"race",order:[["Ian",F],["Micha",M],["Konable",AM],["Djaycee",RBR],["Djeypix",AM],["Freddy",AU],["Raichu",AU],["Izzy",AL],["Killa",M],["Hillarius",VC]],note:"Top 10 only. Fastest lap not recorded."},
+  {round:5,type:"race",order:[["Ian",F],["Raichu",AU],["Konable",AM],["Hillarius",RBR],["Djaycee",RBR],["Djeypix",AM],["Freddy",AU],["Archie",HA],["Izzy",AL],["Edward",MC],["Nikkos",CA],["Killa",M]],fl:"Raichu",dnf:["Djaycee","Djeypix","Freddy","Archie","Izzy","Edward","Nikkos","Killa"],note:"Eight of twelve starters did not finish."},
+  {round:6,type:"race",order:[["Konable",AM],["Ian",F],["Djaycee",RBR],["Freddy",AU],["Edward",MC],["Izzy",AL],["Djeypix",AM],["Nikkos",CA],["Killa",M],["Hillarius",RBR],["Kcreator",AL],["Raichu",AU]],fl:"Ian",dnf:["Killa","Hillarius","Kcreator","Raichu"],note:"Konable's first win. Nikkos's first points."},
+  {round:7,type:"race",order:[["Raichu",AU],["Micha",M],["Ian",F],["Konable",AM],["Djaycee",RBR],["Silverbread",VC],["Edward",MC],["Hillarius",VC],["Young Aaron",F],["Nikkos",CA],["Araújo",AL],["Archie",HA],["Freddy",AU],["Deezy",RBR]],fl:"Raichu"},
+  {round:8,type:"sprint",order:[["Silverbread",VC],["Raichu",AU],["Freddy",AU],["Young Aaron",F],["Hillarius",VC],["Djeypix",AM],["Araújo",AL],["Ian",F],["Micha",M],["Archie",HA],["Konable",AM],["Djaycee",RBR]]},
+  {round:8,type:"race",order:[["Silverbread",VC],["Micha",M],["Raichu",AU],["Araújo",AL],["Ian",F],["Konable",AM],["Djaycee",RBR],["Hillarius",VC],["Young Aaron",F],["Freddy",AU],["Djeypix",AM]],fl:"Silverbread",note:"Silverbread won from pole and gained six places across the weekend."}
+];
+/* Results from Round 9 on. One entry per session:
+   {round:9,type:"race",order:[["Ian","Ferrari"],["Micha","Mercedes"],...],fl:"Ian"}
+   {round:12,type:"sprint",order:[...]} */
+const RESULTS=[];
+const RACE=[25,18,15,12,10,8,6,4,2,1], SPRINT=[8,7,6,5,4,3,2,1];
+const NEWS=[
+  ["Transfer news","Three new drivers join the grid","Mase joins Micha at Mercedes in the middle of a title fight. César and João make up an all-new Haas line-up. Killa and Archie have left the league, and Sorandom and Kcreator are on standby as reserves. Both Williams seats are still open."],
+  ["Race report · Round 8","Silverbread takes Imola","Silverbread won the Imola sprint weekend from six places back and set the fastest lap of the race, a 1:18.625. Racing Bulls scored 42 points in one weekend, their best haul of the season."],
+  ["Season break","Halfway, and eight points apart","Eight rounds down, eight to go. Ian leads Micha by 8 points, and Ferrari lead Mercedes by 10 in the constructors'. Round 9 in Japan starts the second half."]
+];
+/* ===== END DATA ===== */
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const curTeam={};GRID.forEach(([t,ds])=>ds.forEach(d=>{if(d)curTeam[d]=t}));
+RESERVES.forEach(d=>curTeam[d]=curTeam[d]||"Reserve");
+Object.entries(LEFT).forEach(([d,t])=>curTeam[d]=curTeam[d]||t);
+
+/* compute standings */
+const drv={...BASE_DRV},con={...BASE_CON},wins={},last={};
+Object.keys(curTeam).forEach(d=>{if(!(d in drv))drv[d]=0});
+RESULTS.forEach(s=>{const tbl=s.type==="sprint"?SPRINT:RACE;s.order.forEach(([d,t],i)=>{let p=tbl[i]||0;if(s.type!=="sprint"&&s.fl===d&&i<10)p++;drv[d]=(drv[d]||0)+p;con[t]=(con[t]||0)+p;});
+  if(s.type!=="sprint"&&s.order[0])wins[s.round]=s.order[0][0];last[s.round]=s;});
+const done=new Set([1,2,3,4,5,6,7,8,...RESULTS.map(r=>r.round)]);
+const lastRound=Math.max(...done);
+const tieKey=d=>{const i=BASE_ORDER.indexOf(d);return i<0?99:i};
+const dList=Object.keys(drv).sort((a,b)=>drv[b]-drv[a]||tieKey(a)-tieKey(b)||a.localeCompare(b));
+const cList=Object.keys(con).sort((a,b)=>con[b]-con[a]||a.localeCompare(b));
+const nextR=CAL.find(c=>!done.has(c[0]));
+const left=CAL.filter(c=>!done.has(c[0]));
+const maxLeft=left.reduce((s,c)=>s+26+(c[3]?8:0),0);
+const lastName=CAL.find(c=>c[0]===lastRound)[1];
+
+$("heroSub").textContent=`After Round ${lastRound}, ${lastName}. ${16-done.size} rounds to go.`;
+$("nextBox").innerHTML=nextR?`<small>Next round · R${nextR[0]}</small><span class="disp">${esc(nextR[1])}${nextR[3]?' <span class="tag sp">Sprint</span>':''}</span><small>${esc(nextR[2])}</small><br><span class="tbc">${esc(DATES[nextR[0]]||"Date to be announced")}</span>`:`<span class="disp">Season complete</span>`;
+$("stdNote").textContent=`Official after Round ${lastRound}, ${lastName}. Mase, César and João join from Round 9.`;
+
+/* stats */
+const [d1,d2]=dList,[c1,c2]=cList;
+$("stats").innerHTML=[
+  [drv[d1]+" pts",`${d1} leads the drivers`],
+  ["+"+(drv[d1]-drv[d2]),`Gap to ${d2}`],
+  ["+"+(con[c1]-con[c2]),`${c1} over ${c2}`],
+  [maxLeft+" pts","Still available per driver"]
+].map(([a,b])=>`<div class="stat"><span class="disp">${esc(a)}</span><small>${esc(b)}</small></div>`).join("");
+$("trackNote").textContent=`Top six after Round ${lastRound}. Max ${maxLeft} points left per driver.`;
+
+/* title-fight track */
+const s=$("trk");
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const top=dList.slice(0,6);
+  const narrow=W<520,L=narrow?16:40,R=narrow?16:40,y0=H*0.56;const lead=drv[top[0]];
+  const minP=Math.max(0,Math.floor((drv[top[5]]-10)/10)*10);const x=p=>L+(p-minP)/(lead-minP)*(W-L-R);
+  let g=`<defs><pattern id="kerb" width="20" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#e10600"/><rect x="10" width="10" height="8" fill="#f2f3f6"/></pattern></defs>`;
+  g+=`<rect x="0" y="${y0-26}" width="${W}" height="52" fill="#1c2130"/><rect x="0" y="${y0-34}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/><rect x="0" y="${y0+26}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/>`;
+  g+=`<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#3a4152" stroke-dasharray="14 12" stroke-width="2"/>`;
+  const step=narrow?40:20;for(let p=Math.ceil(minP/step)*step;p<=lead;p+=step){g+=`<text x="${x(p)}" y="${H-10}" fill="#9aa1b2" font-size="13" text-anchor="middle">${p}</text><line x1="${x(p)}" x2="${x(p)}" y1="${y0+38}" y2="${H-28}" stroke="#252b3a"/>`;}
+  g+=`<line x1="${x(lead)}" x2="${x(lead)}" y1="${y0-40}" y2="${y0+40}" stroke="#e8b941" stroke-width="3"/>`;
+  top.forEach((d,i)=>{const cx=x(drv[d]),col=TEAMS[curTeam[d]]||"#888",up=i%2===0,ly=up?y0-56-(i%4===0?0:22):y0+62+(i%4===1?0:22);
+    const anchor=cx<70?"start":cx>W-70?"end":"middle";
+    g+=`<line x1="${cx}" x2="${cx}" y1="${y0+(up?-14:14)}" y2="${ly+(up?6:-18)}" stroke="${col}" stroke-width="1.5" opacity=".7"/>`;
+    g+=`<g class="car"><circle cx="${cx}" cy="${y0}" r="${i===0?14:11}" fill="${col}" stroke="${i===0?"#e8b941":"#0b0d13"}" stroke-width="3"/><text x="${cx}" y="${y0+5}" fill="#0b0d13" stroke="none" font-size="13" font-weight="700" text-anchor="middle">${i+1}</text></g>`;
+    g+=`<text x="${cx}" y="${ly}" fill="#f2f3f6" font-size="${narrow?14:16}" font-weight="600" text-anchor="${anchor}">${esc(d)} <tspan fill="${i===0?"#e8b941":"#9aa1b2"}">${i===0?drv[d]:"−"+(lead-drv[d])}</tspan></text>`;});
+  s.innerHTML=g;};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+/* tables */
+$("drv").innerHTML=`<thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Team</th><th class="n">Pts</th><th class="n">Gap</th></tr></thead><tbody>`+
+ dList.map((d,i)=>{const t=curTeam[d],gone=d in LEFT;const tag=gone?'<span class="tag">Left</span>':RESERVES.includes(d)?'<span class="tag">Reserve</span>':NEW.includes(d)?'<span class="tag new">New</span>':'';
+  return `<tr class="${i===0?"p1":""} ${gone?"out":""}"><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)}${tag}</td><td class="hide-s">${esc(t)}</td><td class="n pts">${drv[d]}</td><td class="n">${i?"−"+(drv[d1]-drv[d]):"Leader"}</td></tr>`}).join("")+`</tbody>`;
+$("con").innerHTML=`<thead><tr><th>Pos</th><th>Team</th><th class="n">Pts</th><th class="n">Gap</th></tr></thead><tbody>`+
+ cList.map((t,i)=>`<tr class="${i===0?"p1":""}"><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</td><td class="n pts">${con[t]}</td><td class="n">${i?"−"+(con[c1]-con[t]):"Leader"}</td></tr>`).join("")+`</tbody>`;
+
+/* shared state from the database */
+const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
+let members=[],myId=null,db=null,dbState="loading";
+const mine=()=>members.find(m=>m.id===myId);
+const claimedBy=d=>members.find(m=>m.driver===d);
+const vote=(d,r)=>{const m=claimedBy(d);return m&&m.votes?m.votes[r]:undefined};
+
+/* calendar */
+const renderCal=()=>{$("cal").innerHTML=CAL.map(([r,n,c,sp])=>{const isDone=done.has(r),isNext=nextR&&r===nextR[0];const w=wins[r]||KNOWN_WINNERS[r];
+  const info=isDone?(w?`Winner: ${esc(w)}`:"Completed"):esc(DATES[r]||"Date TBA");
+  const ins=isDone?0:ROSTER.filter(d=>vote(d,r)==="in").length;
+  const extra=isDone?`<span class="rsvp">${[...HISTORY,...RESULTS].some(x=>x.round===r)||HIGHLIGHTS[r]?"See results":"Results to be added"}</span>`:`<span class="rsvp">${ins?ins+" confirmed · ":""}Tap to vote</span>`;
+  return (r===9?`<div class="brk">Season break · halfway</div>`:"")+`<button class="rnd ${isDone?"done":""} ${isNext?"nextup":""}" data-r="${r}"><span class="r">R${r}</span><b>${esc(n)}${sp?'<span class="tag sp">Sprint</span>':''}</b><small>${esc(c)} · ${info}</small>${extra}</button>`}).join("");};
+renderCal();
+
+/* round dialog */
+const dlg=$("dlg");let openR=null;
+const resTable=s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dnf=s.dnf||[];return `<div><h3 style="margin-bottom:6px">${s.type==="sprint"?"Sprint":"Race"}</h3><div class="scroll"><table><thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Team</th><th class="n">Pts</th></tr></thead><tbody>${s.order.map(([d,t],i)=>{const out=dnf.includes(d);let p=out?0:(tbl[i]||0);const fl=s.type!=="sprint"&&s.fl===d;if(fl&&!out&&i<10)p++;return `<tr${out?' class="out"':''}><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)}${fl?'<span class="tag sp">Fastest lap</span>':''}${out?'<span class="tag">DNF</span>':''}</td><td class="hide-s">${esc(t)}</td><td class="n pts">${p}</td></tr>`}).join("")}</tbody></table></div>${s.note?`<p class="note">${esc(s.note)}</p>`:""}</div>`};
+const renderDlg=()=>{if(openR==null)return;const [r,n,c,sp]=CAL.find(x=>x[0]===openR);
+  $("dlgK").textContent=`Round ${r} · ${c}${sp?" · Sprint weekend":""}`;$("dlgT").textContent=n;
+  let h="";
+  if(done.has(r)){const ss=[...HISTORY,...RESULTS].filter(x=>x.round===r),hl=HIGHLIGHTS[r];
+    if(ss.length)h+=ss.map(resTable).join("");
+    else if(hl){h+=`<div class="hl">${[["Winner",hl.winner],["Fastest lap",hl.fl],["Biggest gain",hl.gain]].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>${hl.note?`<p class="msg">${esc(hl.note)}</p>`:""}<p class="msg">The full classification for this round hasn't been added yet.</p>`;}
+    else h+=`<p class="msg">Results for this round haven't been added yet.</p>`;
+  }else{
+    h+=`<div class="hl"><div><small>Lights out</small><b>${esc(DATES[r]||"TBA")}</b></div><div><small>Format</small><b>${sp?"Sprint + race":"Race"}</b></div></div>`;
+    const m=mine();
+    if(dbState!=="ok")h+=`<p class="msg">${dbState==="loading"?"Loading attendance…":"Voting on the site opens soon. For now, vote in the WhatsApp poll."}</p>`;
+    else if(!m)h+=`<p class="msg">Link your driver in the My driver section first, then you can vote here.</p>`;
+    else{const v=(m.votes||{})[r];h+=`<div><p class="msg" style="margin-bottom:8px">${esc(m.driver)}, are you racing?</p><div class="btns"><button class="btn in" data-v="in" aria-pressed="${v==="in"}">I'm racing</button><button class="btn out" data-v="out" aria-pressed="${v==="out"}">Can't make it</button></div></div>`;}
+    const col=k=>ROSTER.filter(d=>(vote(d,r)||"none")===k);
+    const li=a=>a.length?a.map(d=>`<li>${esc(d)}${RESERVES.includes(d)?' <span class="tag">Reserve</span>':''}</li>`).join(""):'<li class="msg">Nobody yet</li>';
+    h+=`<div class="att"><div><h4>Racing (${col("in").length})</h4><ul>${li(col("in"))}</ul></div><div><h4>Out (${col("out").length})</h4><ul>${li(col("out"))}</ul></div><div><h4>No reply (${col("none").length})</h4><ul>${li(col("none"))}</ul></div></div>`;
+  }
+  $("dlgB").innerHTML=h;};
+$("cal").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;openR=+b.dataset.r;renderDlg();dlg.showModal();});
+$("dlgX").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener("close",()=>{openR=null});
+let saving=false;
+const setVote=async(r,v)=>{const m=mine();if(!m||saving)return;saving=true;const votes={...(m.votes||{})};votes[r]=v;
+  try{await db.collection("members").doc(myId).set({driver:m.driver,votes});m.votes=votes;}catch(err){alert0("Couldn't save your vote. Try again.");}
+  saving=false;renderAll();};
+$("dlgB").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b&&openR)setVote(openR,b.dataset.v);});
+const alert0=t=>{const p=document.createElement("p");p.className="msg";p.style.color="#ff8a85";p.textContent=t;$("dlgB").prepend(p);};
+
+/* my driver */
+const renderMe=()=>{const box=$("meBox");
+  if(dbState==="loading"){box.innerHTML='<p class="msg">Connecting to the league database…</p>';return;}
+  if(dbState!=="ok"){box.innerHTML='<div class="mecard"><p class="msg">Driver logins are coming soon. You will link your account here, vote on attendance and see your personal championship view.</p></div>';return;}
+  const m=mine();
+  if(!m){const free=ROSTER.filter(d=>!claimedBy(d));
+    box.innerHTML=`<div class="mecard"><h3>Who are you?</h3><p class="msg" style="margin:6px 0 12px">Pick your driver. Each driver can only be linked to one account.</p><div class="btns"><label for="pick" class="msg" style="align-self:center">Driver</label><select id="pick">${free.map(d=>`<option>${esc(d)}</option>`).join("")}</select><button class="btn go" id="claim">This is me</button></div></div>`;return;}
+  const d=m.driver,pos=dList.indexOf(d),t=curTeam[d],mate=(GRID.find(g=>g[0]===t)||[,[]])[1].find(x=>x&&x!==d);
+  const ahead=pos>0?dList[pos-1]:null,behind=dList[pos+1];
+  const nextRs=left.slice(0,3);
+  const att=Object.values(m.votes||{}).filter(v=>v==="in").length;
+  box.innerHTML=`<div class="me"><div class="mecard"><small class="msg"><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)} · ${esc(t)}</small><div class="big">P${pos+1}</div><div class="pts" style="font-size:24px">${drv[d]} pts</div>
+    <div class="rows" style="margin-top:12px">
+      ${ahead?`<div><span>To catch ${esc(ahead)}</span><span>${drv[ahead]-drv[d]} pts</span></div>`:`<div><span>Championship leader</span><span>+${drv[d]-drv[dList[1]]} pts</span></div>`}
+      ${behind?`<div><span>Lead over ${esc(behind)}</span><span>${drv[d]-drv[behind]} pts</span></div>`:""}
+      ${mate?`<div><span>Teammate ${esc(mate)}</span><span>${drv[d]>=drv[mate]?"+":"−"}${Math.abs(drv[d]-drv[mate])} pts</span></div>`:""}
+      <div><span>Rounds you've confirmed</span><span>${att}</span></div>
+    </div></div>
+    <div class="mecard"><h3>Your next races</h3><div class="rows" style="margin-top:8px">${nextRs.map(([r,n])=>{const v=(m.votes||{})[r];return `<div><span>R${r} ${esc(n)} · ${esc(DATES[r]||"")}</span><span>${v==="in"?"Racing":v==="out"?"Out":`<button class="btn" data-open="${r}" style="min-height:36px">Vote</button>`}</span></div>`}).join("")}</div>
+    <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p></div></div>`;};
+$("meBox").addEventListener("click",async e=>{
+  if(e.target.id==="claim"){const d=$("pick").value;if(!ROSTER.includes(d)||claimedBy(d))return;e.target.disabled=true;
+    try{await db.collection("members").doc(myId).set({driver:d,votes:{}});members=members.filter(x=>x.id!==myId).concat([{id:myId,driver:d,votes:{}}]);}catch(err){e.target.disabled=false;}
+    renderAll();}
+  const o=e.target.closest("[data-open]");if(o){openR=+o.dataset.open;renderDlg();dlg.showModal();}
+});
+const renderAll=()=>{renderCal();renderMe();renderDlg();};
+
+
+/* pages */
+const PAGES=["home","me","standings","calendar","grid","rules","news"];
+const route=()=>{const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
+  document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);if(p==="home")draw();};
+window.addEventListener("hashchange",route);route();
+$("latest").textContent=NEWS[0][1];
+/* connect: voting and profiles arrive with the login system (Supabase) */
+dbState="off";renderAll();
+
+/* grid */
+$("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li><span>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</span><span>${drv[d]} pts</span></li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");
+$("reserves").textContent=RESERVES.join(" and ")+" are on standby to step in when a race driver can't make it.";
+$("moves").textContent="In: Mase (Mercedes), César and João (Haas). Out: "+Object.keys(LEFT).join(" and ")+". Both Williams seats are open; message an admin to apply.";
+
+/* points tables */
+$("ptRace").innerHTML=RACE.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("")+`<span>Fastest lap <b>+1</b></span>`;
+$("ptSprint").innerHTML=SPRINT.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("");
+
+/* news */
+$("newsList").innerHTML=NEWS.map(([k,h,b])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(b)}</p></article>`).join("");
+}
+</script>
+</body>
+</html>
