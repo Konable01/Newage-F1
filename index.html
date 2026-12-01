@@ -221,6 +221,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Sprint points</h3><p>Top 8 score on sprint weekends: Zandvoort, Imola, Brazil and Lusail.</p><div class="ptab" id="ptSprint"></div></div>
     <div class="rule"><h3>Constructor points</h3><p>Points belong to the team the driver was racing for that day. When a driver changes team, their earlier points stay with the old team.</p></div>
     <div class="rule"><h3>Car setups</h3><p>Fixed setups for everyone. Game: F1 2026.</p></div>
+    <div class="rule"><h3>Lobby settings</h3><p>AI difficulty is set to 70. That is the minimum pace every driver is expected to match.</p></div>
+    <div class="rule"><h3>Disconnections and AI</h3><p>If the AI drives your car for most of the race, you are classified DNF with no points, and the drivers behind you move up. There is no penalty unless it was done on purpose.</p></div>
     <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
     <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
   </div>
@@ -290,11 +292,11 @@ const HISTORY=[
    {round:9,type:"race",order:[["Ian","Ferrari"],["Micha","Mercedes"],...],fl:"Ian"}
    {round:12,type:"sprint",order:[...]} */
 const RESULTS=[
-  {round:9,type:"race",order:[["Silverbread","Racing Bulls"],["Mase","Mercedes"],["Konable","Aston Martin"],["Micha","Mercedes"],["Djaycee","Red Bull"],["Deezy","Red Bull"],["Djeypix","Aston Martin"],["César","Haas"],["Izzy","Alpine"],["Sorandom","Williams"],["Araújo","Alpine"],["Ian","Ferrari"]],fl:"Deezy",dnf:["Araújo","Ian"],note:"Sorandom stood in for Williams. Mase scored a podium on his debut."}
+  {round:9,type:"race",order:[["Silverbread","Racing Bulls"],["Mase","Mercedes"],["Konable","Aston Martin"],["Micha","Mercedes"],["Djaycee","Red Bull"],["Deezy","Red Bull"],["Djeypix","Aston Martin"],["Izzy","Alpine"],["Sorandom","Williams"],["César","Haas"],["Araújo","Alpine"],["Ian","Ferrari"]],fl:"Deezy",dnf:["César","Araújo","Ian"],note:"César was disconnected and his car was driven by the AI for most of the race, so he is classified DNF with no points (no penalty). Sorandom stood in for Williams. Mase scored a podium on his debut."}
 ];
 const RACE=[25,18,15,12,10,8,6,4,2,1], SPRINT=[8,7,6,5,4,3,2,1];
 const NEWS=[
-  ["Race report · Round 9","Silverbread wins in Japan as Ian retires","Silverbread made it two wins in a row at Suzuka. Debutant Mase took second for Mercedes and Konable completed the podium. Ian did not finish, so Micha's fourth place puts him back on top of the championship, 4 points clear. Deezy set the fastest lap and César scored on his Haas debut. Mercedes now lead the constructors'."],
+  ["Race report · Round 9","Silverbread wins in Japan as Ian retires","Silverbread made it two wins in a row at Suzuka. Debutant Mase took second for Mercedes and Konable completed the podium. Ian did not finish, so Micha's fourth place puts him back on top of the championship, 4 points clear. Deezy set the fastest lap, and Sorandom scored for Williams as a stand-in. César was disconnected for most of the race and is classified DNF. Mercedes now lead the constructors'."],
   ["Transfer news","Three new drivers join the grid","Mase joins Micha at Mercedes in the middle of a title fight. César and João make up an all-new Haas line-up. Killa and Archie have left the league, and Sorandom and Kcreator are on standby as reserves. Both Williams seats are still open."],
   ["Race report · Round 8","Silverbread takes Imola","Silverbread won the Imola sprint weekend from six places back and set the fastest lap of the race, a 1:18.625. Racing Bulls scored 42 points in one weekend, their best haul of the season."],
   ["Season break","Halfway, and eight points apart","Eight rounds down, eight to go. Ian leads Micha by 8 points, and Ferrari lead Mercedes by 10 in the constructors'. Round 9 in Japan starts the second half."]
