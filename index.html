@@ -289,9 +289,12 @@ const HISTORY=[
 /* Results from Round 9 on. One entry per session:
    {round:9,type:"race",order:[["Ian","Ferrari"],["Micha","Mercedes"],...],fl:"Ian"}
    {round:12,type:"sprint",order:[...]} */
-const RESULTS=[];
+const RESULTS=[
+  {round:9,type:"race",order:[["Silverbread","Racing Bulls"],["Mase","Mercedes"],["Konable","Aston Martin"],["Micha","Mercedes"],["Djaycee","Red Bull"],["Deezy","Red Bull"],["Djeypix","Aston Martin"],["César","Haas"],["Izzy","Alpine"],["Sorandom","Williams"],["Araújo","Alpine"],["Ian","Ferrari"]],fl:"Deezy",dnf:["Araújo","Ian"],note:"Sorandom stood in for Williams. Mase scored a podium on his debut."}
+];
 const RACE=[25,18,15,12,10,8,6,4,2,1], SPRINT=[8,7,6,5,4,3,2,1];
 const NEWS=[
+  ["Race report · Round 9","Silverbread wins in Japan as Ian retires","Silverbread made it two wins in a row at Suzuka. Debutant Mase took second for Mercedes and Konable completed the podium. Ian did not finish, so Micha's fourth place puts him back on top of the championship, 4 points clear. Deezy set the fastest lap and César scored on his Haas debut. Mercedes now lead the constructors'."],
   ["Transfer news","Three new drivers join the grid","Mase joins Micha at Mercedes in the middle of a title fight. César and João make up an all-new Haas line-up. Killa and Archie have left the league, and Sorandom and Kcreator are on standby as reserves. Both Williams seats are still open."],
   ["Race report · Round 8","Silverbread takes Imola","Silverbread won the Imola sprint weekend from six places back and set the fastest lap of the race, a 1:18.625. Racing Bulls scored 42 points in one weekend, their best haul of the season."],
   ["Season break","Halfway, and eight points apart","Eight rounds down, eight to go. Ian leads Micha by 8 points, and Ferrari lead Mercedes by 10 in the constructors'. Round 9 in Japan starts the second half."]
@@ -307,7 +310,7 @@ Object.entries(LEFT).forEach(([d,t])=>curTeam[d]=curTeam[d]||t);
 /* compute standings */
 const drv={...BASE_DRV},con={...BASE_CON},wins={},last={};
 Object.keys(curTeam).forEach(d=>{if(!(d in drv))drv[d]=0});
-RESULTS.forEach(s=>{const tbl=s.type==="sprint"?SPRINT:RACE;s.order.forEach(([d,t],i)=>{let p=tbl[i]||0;if(s.type!=="sprint"&&s.fl===d&&i<10)p++;drv[d]=(drv[d]||0)+p;con[t]=(con[t]||0)+p;});
+RESULTS.forEach(s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dn=s.dnf||[];s.order.forEach(([d,t],i)=>{if(dn.includes(d))return;let p=tbl[i]||0;if(s.type!=="sprint"&&s.fl===d&&i<10)p++;drv[d]=(drv[d]||0)+p;con[t]=(con[t]||0)+p;});
   if(s.type!=="sprint"&&s.order[0])wins[s.round]=s.order[0][0];last[s.round]=s;});
 const done=new Set([1,2,3,4,5,6,7,8,...RESULTS.map(r=>r.round)]);
 const lastRound=Math.max(...done);
@@ -321,7 +324,7 @@ const lastName=CAL.find(c=>c[0]===lastRound)[1];
 
 $("heroSub").textContent=`After Round ${lastRound}, ${lastName}. ${16-done.size} rounds to go.`;
 $("nextBox").innerHTML=nextR?`<small>Next round · R${nextR[0]}</small><span class="disp">${esc(nextR[1])}${nextR[3]?' <span class="tag sp">Sprint</span>':''}</span><small>${esc(nextR[2])}</small><br><span class="tbc">${esc(DATES[nextR[0]]||"Date to be announced")}</span>`:`<span class="disp">Season complete</span>`;
-$("stdNote").textContent=`Official after Round ${lastRound}, ${lastName}. Mase, César and João join from Round 9.`;
+$("stdNote").textContent=`Official after Round ${lastRound}, ${lastName}.`;
 
 /* stats */
 const [d1,d2]=dList,[c1,c2]=cList;
