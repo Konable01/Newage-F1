@@ -655,9 +655,9 @@ $("ptRace").innerHTML=RACE.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("
 $("ptSprint").innerHTML=SPRINT.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("");
 
 /* news */
-const renderNews=()=>{const all=[...dbNews.map(x=>[x.kind,x.title,x.body]),...NEWS];
+function renderNews(){const all=[...dbNews.map(x=>[x.kind,x.title,x.body]),...NEWS];
   $("newsList").innerHTML=all.map(([k,h,b])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(b)}</p></article>`).join("");
-  const l=$("latest");if(l)l.textContent=all[0][1];};
+  const l=$("latest");if(l)l.textContent=all[0][1];}
 renderNews();
 }
 </script>
