@@ -44,6 +44,16 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);heigh
 .track header p{margin:0;color:var(--mute);font-size:15px}
 .fig{position:relative;height:300px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:0;top:8px;pointer-events:none;max-width:60%}
+.cap small{display:block;color:var(--mute);font-size:14px}
+.cap b{display:block;font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.1}
+#lights{transition:opacity .4s}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 0 12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:600 14px Barlow,sans-serif;min-height:40px;min-width:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.pill:hover,.pill:focus-visible{color:var(--ink);border-color:var(--mute);outline:none}
+.pill[aria-current=true]{color:var(--ink);border-color:var(--red);background:#2a0d10}
+.btn.play{min-height:40px;display:inline-flex;align-items:center;gap:8px}
 svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:16px}
 .stat{border-top:2px solid var(--line);padding-top:10px}
@@ -156,8 +166,7 @@ textarea.f{font:16px/1.5 Barlow,sans-serif;padding:10px 12px;border-radius:8px;b
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.next{min-width:0}.fig{height:340px}table{font-size:14px}th,td{padding:7px 5px}.hide-s{display:none}.links a{padding:12px 8px}}
-@media(prefers-reduced-motion:no-preference){.car{transition:transform .9s cubic-bezier(.2,.8,.2,1)}}
+@media(max-width:600px){.cap{max-width:58%}.top{grid-template-columns:minmax(0,1fr)}.next{min-width:0}.fig{height:340px}table{font-size:14px}th,td{padding:7px 5px}.hide-s{display:none}.links a{padding:12px 8px}}
 </style>
 </head>
 <body>
@@ -173,7 +182,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
   <div class="track">
     <header><h3>The title fight</h3><p id="trackNote"></p></header>
-    <div class="fig" id="fig"><svg id="trk" role="img" aria-label="Top six drivers placed by points"></svg></div>
+    <div class="fig" id="fig"><svg id="trk" role="img" aria-label="The top six drivers racing through the season, placed by championship points"></svg><div class="cap"><small id="capK"></small><b id="capT"></b></div></div>
+    <div class="ctl"><button class="btn play" id="play" type="button"></button><div class="pills" id="pills" role="group" aria-label="Jump to a round"></div></div>
   </div>
   <div class="stats" id="stats"></div>
   <div class="go-row">
@@ -261,6 +271,8 @@ const LEFT={"Killa":"Mercedes","Archie":"Haas"};
 const BASE_DRV={"Ian":137,"Micha":129,"Konable":93,"Raichu":73,"Djaycee":71,"Silverbread":42,"Hillarius":42,"Freddy":31,"Edward":31,"Djeypix":29,"Tyrone":25,"Araújo":14,"Izzy":13,"Young Aaron":9,"Killa":7,"Nikkos":5,"Deezy":0,"Romero":0,"Archie":0,"Sorandom":0};
 const BASE_ORDER=Object.keys(BASE_DRV);
 const BASE_CON={"Ferrari":146,"Mercedes":136,"Aston Martin":122,"Audi":104,"Red Bull":73,"Racing Bulls":64,"McLaren":56,"Alpine":27,"Haas":18,"Cadillac":5,"Williams":0};
+/* Official standings after Round 4 (Zandvoort): the starting point of the title-fight replay */
+const AFTER_R4={"Micha":93,"Ian":67,"Djaycee":40,"Konable":33,"Tyrone":25,"Djeypix":20,"Hillarius":18,"Edward":15,"Freddy":12,"Killa":7,"Raichu":6,"Izzy":5};
 const CAL=[
   [1,"Australia","Melbourne",0],[2,"Madrid","Madrid",0],[3,"Austria","Red Bull Ring",0],[4,"Zandvoort","Netherlands",1],
   [5,"Baku","Baku City Circuit",0],[6,"Silverstone","Great Britain",0],[7,"Monza","Italy",0],[8,"Imola","Italy",1],
@@ -309,6 +321,10 @@ const curTeam={};GRID.forEach(([t,ds])=>ds.forEach(d=>{if(d)curTeam[d]=t}));
 RESERVES.forEach(d=>curTeam[d]=curTeam[d]||"Reserve");
 Object.entries(LEFT).forEach(([d,t])=>curTeam[d]=curTeam[d]||t);
 
+/* points scored in one session: {driver:[points,team]} */
+const sessPts=s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dnf=s.dnf||[],o={};
+  s.order.forEach(([d,t],i)=>{if(dnf.includes(d)){o[d]=[0,t];return;}let p=tbl[i]||0;if(s.type!=="sprint"&&s.fl===d&&i<10)p++;o[d]=[p,t];});return o;};
+
 /* compute standings */
 const drv={...BASE_DRV},con={...BASE_CON},wins={},last={};
 Object.keys(curTeam).forEach(d=>{if(!(d in drv))drv[d]=0});
@@ -338,23 +354,113 @@ $("stats").innerHTML=[
 ].map(([a,b])=>`<div class="stat"><span class="disp">${esc(a)}</span><small>${esc(b)}</small></div>`).join("");
 $("trackNote").textContent=`Top six after Round ${lastRound}. Max ${maxLeft} points left per driver.`;
 
-/* title-fight track */
-const s=$("trk");
-const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const top=dList.slice(0,6);
-  const narrow=W<520,L=narrow?16:40,R=narrow?16:40,y0=H*0.56;const lead=drv[top[0]];
-  const minP=Math.max(0,Math.floor((drv[top[5]]-10)/10)*10);const x=p=>L+(p-minP)/(lead-minP)*(W-L-R);
-  let g=`<defs><pattern id="kerb" width="20" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#e10600"/><rect x="10" width="10" height="8" fill="#f2f3f6"/></pattern></defs>`;
-  g+=`<rect x="0" y="${y0-26}" width="${W}" height="52" fill="#1c2130"/><rect x="0" y="${y0-34}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/><rect x="0" y="${y0+26}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/>`;
-  g+=`<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#3a4152" stroke-dasharray="14 12" stroke-width="2"/>`;
-  const step=narrow?40:20;for(let p=Math.ceil(minP/step)*step;p<=lead;p+=step){g+=`<text x="${x(p)}" y="${H-10}" fill="#9aa1b2" font-size="13" text-anchor="middle">${p}</text><line x1="${x(p)}" x2="${x(p)}" y1="${y0+38}" y2="${H-28}" stroke="#252b3a"/>`;}
-  g+=`<line x1="${x(lead)}" x2="${x(lead)}" y1="${y0-40}" y2="${y0+40}" stroke="#e8b941" stroke-width="3"/>`;
-  top.forEach((d,i)=>{const cx=x(drv[d]),col=TEAMS[curTeam[d]]||"#888",up=i%2===0,ly=up?y0-56-(i%4===0?0:22):y0+62+(i%4===1?0:22);
-    const anchor=cx<70?"start":cx>W-70?"end":"middle";
-    g+=`<line x1="${cx}" x2="${cx}" y1="${y0+(up?-14:14)}" y2="${ly+(up?6:-18)}" stroke="${col}" stroke-width="1.5" opacity=".7"/>`;
-    g+=`<g class="car"><circle cx="${cx}" cy="${y0}" r="${i===0?14:11}" fill="${col}" stroke="${i===0?"#e8b941":"#0b0d13"}" stroke-width="3"/><text x="${cx}" y="${y0+5}" fill="#0b0d13" stroke="none" font-size="13" font-weight="700" text-anchor="middle">${i+1}</text></g>`;
-    g+=`<text x="${cx}" y="${ly}" fill="#f2f3f6" font-size="${narrow?14:16}" font-weight="600" text-anchor="${anchor}">${esc(d)} <tspan fill="${i===0?"#e8b941":"#9aa1b2"}">${i===0?drv[d]:"−"+(lead-drv[d])}</tspan></text>`;});
-  s.innerHTML=g;};
+/* ===== title-fight replay: the top six race through the season, round by round ===== */
+const s=$("trk"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TOP=dList.slice(0,6),P=d=>TOP.indexOf(d);
+const SNAP=[];{const cum={};TOP.forEach(d=>cum[d]=0);
+  SNAP.push({k:"Season 8",t:"Lights out",grid:1,pts:{...cum}});
+  TOP.forEach(d=>cum[d]=AFTER_R4[d]||0);
+  const l4=[...TOP].sort((a,b)=>cum[b]-cum[a])[0];
+  SNAP.push({pill:"R1–4",k:"Rounds 1–4",t:`${l4} leads`,pts:{...cum}});
+  for(let r=5;r<=lastRound;r++){[...HISTORY,...RESULTS].filter(x=>x.round===r).forEach(x=>{const sp=sessPts(x);TOP.forEach(d=>{if(sp[d])cum[d]+=sp[d][0]})});
+    const w=wins[r]||KNOWN_WINNERS[r];SNAP.push({pill:"R"+r,k:`Round ${r} · ${CAL[r-1][1]}`,t:w?`${w} wins`:"Race day",pts:{...cum}});}
+  const fin={};TOP.forEach(d=>fin[d]=drv[d]);SNAP[SNAP.length-1].pts=fin;
+  SNAP.push({k:`Standings after Round ${lastRound}`,t:`${TOP[0]} leads by ${drv[TOP[0]]-drv[TOP[1]]}`,zoom:1,pts:fin,pillOf:SNAP.length-1});}
+const LAST=SNAP.length-1;
+const HI=Math.max(...SNAP.flatMap(x=>Object.values(x.pts)),10);
+const clamp=v=>v<0?0:v>1?1:v,mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,smooth=t=>t*t*(3-2*t);
+let W=0,H=0,y0=0,narrow=false,el=null,cur=null,anim=null,target=RM?LAST:0,scroll=0,spd=0,lastT=0,playing=false,token=0,started=false,tickKey="";
+const pose=sn=>{const L=narrow?14:28,R=narrow?20:30,gap=narrow?34:46;
+  const vals=TOP.map(d=>sn.pts[d]);
+  const lo=sn.zoom?Math.max(0,Math.floor((Math.min(...vals)-10)/10)*10):0,hi=sn.zoom?Math.max(...vals,lo+10):HI;
+  const depth=2*gap+gap/2;
+  const order=sn.grid?[...TOP]:[...TOP].sort((a,b)=>sn.pts[b]-sn.pts[a]||P(a)-P(b));
+  const c={};order.forEach((d,i)=>{c[d]={p:sn.pts[d],g:sn.grid?Math.floor(i/2)*gap+(i%2)*gap/2:0,ln:i%2?1:-1,
+    lab:i%2?(66+(i%4===1?0:22)):-(54+(i%4===0?0:22)),op:sn.grid?0:1,r:i};});
+  return {lo,hi,L0:L+22+(sn.grid?depth:0),R:R+22,c};};
+const lerp=(A,B,t,td)=>({lo:mix(A.lo,B.lo,t),hi:mix(A.hi,B.hi,t),L0:mix(A.L0,B.L0,t),R:mix(A.R,B.R,t),c:Object.fromEntries(TOP.map(d=>{
+  const a=A.c[d],b=B.c[d],u=td(d),flip=Math.sign(a.lab)!==Math.sign(b.lab);
+  return [d,{p:mix(a.p,b.p,u),g:mix(a.g,b.g,u),ln:mix(a.ln,b.ln,smooth(clamp((u-.25)/.5))),
+    lab:flip?(u<.5?a.lab:b.lab):mix(a.lab,b.lab,u),op:flip?(u<.5?a.op*(1-2*u):b.op*(2*u-1)):mix(a.op,b.op,u),r:u<.5?a.r:b.r}];}))});
+const carSVG=col=>`<g class="tr" stroke="${col}" stroke-linecap="round"><line y1="-3" y2="-3"/><line y1="3" y2="3"/><line y1="0" y2="0" stroke-width="1"/></g>
+  <g class="bd" transform="scale(${narrow?.78:1})"><rect x="-15" y="-10" width="9" height="4.5" rx="1.5" fill="#05060a"/><rect x="-15" y="5.5" width="9" height="4.5" rx="1.5" fill="#05060a"/>
+  <rect x="7" y="-9" width="7" height="4" rx="1.5" fill="#05060a"/><rect x="7" y="5" width="7" height="4" rx="1.5" fill="#05060a"/>
+  <rect x="-21" y="-7.5" width="4" height="15" rx="1" fill="${col}" stroke="#05060a" stroke-width=".8"/>
+  <path class="shell" d="M-18,-3.5 L-7,-6.5 L3,-4 L18,-1.5 L21,0 L18,1.5 L3,4 L-7,6.5 L-18,3.5Z" fill="${col}" stroke="#05060a" stroke-width="1.4"/>
+  <rect x="16" y="-8" width="3" height="16" rx="1" fill="${col}" stroke="#05060a" stroke-width=".8"/>
+  <ellipse cx="-2" cy="0" rx="4.2" ry="2.4" fill="#05060a"/></g>`;
+const build=()=>{W=s.clientWidth;H=s.clientHeight;if(!W){el=null;return;}narrow=W<520;y0=H*.56;
+  const lr=narrow?5:7,lg=narrow?14:20,lx=W-8-5*lg;
+  let st="";for(let r=0;r<15;r++)for(let c=0;c<2;c++)st+=`<rect x="${c*4}" y="${r*4}" width="4" height="4" fill="${(r+c)%2?"#f2f3f6":"#05060a"}"/>`;
+  s.innerHTML=`<defs><pattern id="kerb" width="20" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#e10600"/><rect x="10" width="10" height="8" fill="#f2f3f6"/></pattern></defs>
+  <g id="tk"></g>
+  <rect x="0" y="${y0-30}" width="${W}" height="60" fill="#1c2130"/>
+  <rect x="0" y="${y0-38}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/><rect x="0" y="${y0+30}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/>
+  <line id="dash" x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#3a4152" stroke-dasharray="14 12" stroke-width="2"/>
+  <g id="stl">${st}</g>
+  <line id="ldr" y1="${y0-40}" y2="${y0+40}" stroke="#e8b941" stroke-width="3"/>
+  <g id="lights" opacity="0"><rect x="${lx-lg/2}" y="${18-lr-5}" width="${5*lg}" height="${2*lr+10}" rx="6" fill="#05060a"/>${[0,1,2,3,4].map(i=>`<circle cx="${lx+i*lg}" cy="18" r="${lr}" fill="#2a2f3d"/>`).join("")}</g>
+  <g id="labs">${TOP.map(d=>`<g><line stroke-width="1.5"/><text font-size="${narrow?14:16}" font-weight="600" fill="#f2f3f6">${esc(d)} <tspan></tspan></text></g>`).join("")}</g>
+  <g id="cars">${TOP.map(d=>`<g>${carSVG(TEAMS[curTeam[d]]||"#888")}</g>`).join("")}</g>`;
+  const kp=s.querySelector("#kerb"),cars=[...s.querySelectorAll("#cars>g")],labs=[...s.querySelectorAll("#labs>g")];
+  el={kp,dash:s.querySelector("#dash"),stl:s.querySelector("#stl"),ldr:s.querySelector("#ldr"),tk:s.querySelector("#tk"),lights:s.querySelector("#lights"),
+    car:cars.map(g=>({g,tr:[...g.querySelectorAll(".tr line")],shell:g.querySelector(".shell"),px:null,lead:null})),
+    lab:labs.map(g=>({ln:g.querySelector("line"),tx:g.querySelector("text"),v:g.querySelector("tspan"),last:""}))};
+  tickKey="";if(anim){const f=anim.done;anim=null;f&&f();}cur=pose(SNAP[target]);lightsOn(target===0&&playing?litN:0);};
+let litN=0;
+const lightsOn=n=>{litN=n;if(!el)return;el.lights.setAttribute("opacity",target===0&&!RM?1:0);el.lights.querySelectorAll("circle").forEach((c,i)=>c.setAttribute("fill",i<n?"#ff1e14":"#2a2f3d"));};
+const nice=r=>[5,10,20,25,50,100].find(v=>v>=r)||100;
+const render=now=>{requestAnimationFrame(render);const dt=Math.min(64,now-(lastT||now));lastT=now;
+  if(!el||!cur||!$("home").classList.contains("on"))return;
+  let moving=0;
+  if(anim){const t=clamp((now-anim.t0)/anim.dur),dl=anim.dl;cur=lerp(anim.A,anim.B,ease(t),d=>ease(clamp((t-dl[d])/.78)));moving=1;
+    if(t>=1){cur=anim.B;const f=anim.done;anim=null;f&&f();}}
+  if(!RM){spd+=((moving?.42:.05)-spd)*.06;scroll+=dt*spd;}
+  el.kp.setAttribute("patternTransform",`translate(${-(scroll%20)},0)`);el.dash.setAttribute("stroke-dashoffset",scroll%26);
+  const {lo,hi,L0,R}=cur,x=p=>L0+(p-lo)/(hi-lo)*(W-L0-R);
+  const k=[Math.round(lo*2),Math.round(hi*2),W].join();
+  if(k!==tickKey){tickKey=k;const step=nice((hi-lo)/Math.max(3,Math.floor(W/100)));let g="";
+    for(let p=Math.ceil(lo/step)*step;p<=hi+.01;p+=step){const px=x(p);if(px<10||px>W-10)continue;g+=`<text x="${px}" y="${H-10}" fill="#9aa1b2" font-size="13" text-anchor="middle">${p}</text><line x1="${px}" x2="${px}" y1="${y0+40}" y2="${H-28}" stroke="#252b3a"/>`;}
+    el.tk.innerHTML=g;}
+  const sx=x(0)+(narrow?18:24);el.stl.setAttribute("transform",`translate(${sx},${y0-30})`);el.stl.setAttribute("opacity",sx<-12?0:1);
+  const ps=TOP.map(d=>cur.c[d].p),lead=Math.max(...ps);el.ldr.setAttribute("x1",x(lead));el.ldr.setAttribute("opacity",Math.max(...TOP.map(d=>cur.c[d].op)));el.ldr.setAttribute("x2",x(lead));
+  TOP.forEach((d,i)=>{const c=cur.c[d],C=el.car[i],Lb=el.lab[i];
+    const cx=x(c.p)-c.g,bob=RM?0:Math.sin(now/70+i*1.7)*.55,cy=y0+c.ln*14+bob;
+    C.g.setAttribute("transform",`translate(${cx.toFixed(1)},${cy.toFixed(2)})`);
+    const v=C.px==null?0:Math.max(0,(cx-C.px)/Math.max(dt,1));C.px=cx;C.v=(C.v||0)*.7+v*.3;
+    const len=RM?0:Math.min(narrow?40:64,C.v*110+(spd>.2?6:0)),op=Math.min(.75,C.v*2.2+(spd>.2?.15:0));
+    C.tr.forEach((l,j)=>{l.setAttribute("x1",-22);l.setAttribute("x2",-22-len*(j===2?1.3:1));l.setAttribute("opacity",op);});
+    const isLead=c.r===0;if(C.lead!==isLead){C.lead=isLead;C.shell.setAttribute("stroke",isLead?"#e8b941":"#05060a");C.shell.setAttribute("stroke-width",isLead?2.2:1.4);C.g.parentNode.appendChild(C.g);}
+    const up=c.lab<0,ly=y0+c.lab,anchor=cx<70?"start":cx>W-70?"end":"middle";
+    Lb.ln.setAttribute("x1",cx);Lb.ln.setAttribute("x2",cx);Lb.ln.setAttribute("y1",cy+(up?-11:11));Lb.ln.setAttribute("y2",ly+(up?6:-18));
+    Lb.ln.setAttribute("stroke",TEAMS[curTeam[d]]||"#888");Lb.ln.setAttribute("opacity",c.op*.7);
+    Lb.tx.setAttribute("x",cx);Lb.tx.setAttribute("y",ly);Lb.tx.setAttribute("text-anchor",anchor);Lb.tx.setAttribute("opacity",c.op);
+    const gap=Math.round(lead-c.p),val=c.r===0?String(Math.round(c.p)):(gap?"−"+gap:"level");
+    if(val!==Lb.last){Lb.last=val;Lb.v.textContent=val;Lb.v.setAttribute("fill",c.r===0?"#e8b941":"#9aa1b2");}});
+};
+const pillFor=i=>SNAP[i].pillOf!=null?SNAP[i].pillOf:i;
+const setCap=i=>{$("capK").textContent=SNAP[i].k;$("capT").textContent=SNAP[i].t;
+  document.querySelectorAll("#pills .pill").forEach(b=>b.setAttribute("aria-current",+b.dataset.i===pillFor(i)||(+b.dataset.i===LAST-1&&i===LAST)?"true":"false"));};
+const goTo=(i,dur)=>new Promise(res=>{if(anim){const f=anim.done;anim=null;f&&f();}target=i;setCap(i);lightsOn(i===0?litN:0);
+  const B=el?pose(SNAP[i]):null;if(!B||RM||!dur||!cur){cur=B;res();return;}
+  const dl={};TOP.forEach(d=>dl[d]=Math.random()*.22);anim={A:cur,B,t0:performance.now(),dur,dl,done:res};});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const setBtn=()=>{$("play").innerHTML=playing?'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>Pause':'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg>'+(started?"Replay the season":"Race the season");};
+const play=async()=>{const my=++token;playing=started=true;setBtn();
+  await goTo(0,target===0?0:900);if(my!==token)return;
+  if(!RM){lightsOn(0);await sleep(400);for(let n=1;n<=5;n++){if(my!==token)return;lightsOn(n);await sleep(420);}await sleep(350+Math.random()*500);if(my!==token)return;lightsOn(0);}
+  for(let i=1;i<=LAST;i++){if(my!==token)return;await goTo(i,RM?0:i===1?1800:i===LAST?1300:1200);if(my!==token)return;if(i<LAST)await sleep(RM?1200:i===LAST-1?350:700);}
+  if(my===token){playing=false;setBtn();}};
+const stop=()=>{token++;playing=false;lightsOn(0);setBtn();};
+$("pills").innerHTML=SNAP.map((sn,i)=>sn.pill?`<button class="pill" type="button" data-i="${i}">${esc(sn.pill)}</button>`:"").join("");
+$("pills").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;stop();started=true;setBtn();let i=+b.dataset.i;if(i===LAST-1)i=LAST;goTo(i,1100);});
+$("play").addEventListener("click",()=>{if(playing){stop();if(target===0)goTo(LAST,1200);}else play();});
+setBtn();setCap(target);
+const draw=()=>build();
 const ro=new ResizeObserver(draw);ro.observe(s);
+requestAnimationFrame(render);
+if(!RM)new IntersectionObserver((es,io)=>{if(es.some(x=>x.isIntersecting)&&!started){io.disconnect();setTimeout(()=>{if(!started)play();},350);}},{threshold:.4}).observe($("fig"));
 
 /* tables */
 $("drv").innerHTML=`<thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Team</th><th class="n">Pts</th><th class="n">Gap</th></tr></thead><tbody>`+
