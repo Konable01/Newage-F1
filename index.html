@@ -9,7 +9,7 @@
 <style>
 /* VOICE occasion: a premium league hub in the Paddock Journal identity
    IDEA the timing tower and pit wall screens of an F1 broadcast
-   PICTURE the title fight drawn as a straight: the top six placed along a points track, gap to the leader marked
+   PICTURE the title fight drawn as a straight: the top ten race along a points track, points on each car
    COLOUR charcoal and deep navy ground, F1 red accent, gold for leaders, team colours on dots
    TYPE Barlow Condensed italic 800 display + Barlow text
    LAYOUT hero band with next round + title-fight track full width, then sections stacked; phone stacks the same order */
@@ -42,7 +42,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);heigh
 .track{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px 8px}
 .track header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 .track header p{margin:0;color:var(--mute);font-size:15px}
-.fig{position:relative;height:300px}
+.fig{position:relative;height:360px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .cap{position:absolute;left:0;top:8px;pointer-events:none;max-width:60%}
 .cap small{display:block;color:var(--mute);font-size:14px}
@@ -166,7 +166,7 @@ textarea.f{font:16px/1.5 Barlow,sans-serif;padding:10px 12px;border-radius:8px;b
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.cap{max-width:58%}.top{grid-template-columns:minmax(0,1fr)}.next{min-width:0}.fig{height:340px}table{font-size:14px}th,td{padding:7px 5px}.hide-s{display:none}.links a{padding:12px 8px}}
+@media(max-width:600px){.cap{max-width:58%}.top{grid-template-columns:minmax(0,1fr)}.next{min-width:0}.fig{height:400px}table{font-size:14px}th,td{padding:7px 5px}.hide-s{display:none}.links a{padding:12px 8px}}
 </style>
 </head>
 <body>
@@ -182,7 +182,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
   <div class="track">
     <header><h3>The title fight</h3><p id="trackNote"></p></header>
-    <div class="fig" id="fig"><svg id="trk" role="img" aria-label="The top six drivers racing through the season, placed by championship points"></svg><div class="cap"><small id="capK"></small><b id="capT"></b></div></div>
+    <div class="fig" id="fig"><svg id="trk" role="img" aria-label="The top ten drivers racing through the season, placed by championship points"></svg><div class="cap"><small id="capK"></small><b id="capT"></b></div></div>
     <div class="ctl"><button class="btn play" id="play" type="button"></button><div class="pills" id="pills" role="group" aria-label="Jump to a round"></div></div>
   </div>
   <div class="stats" id="stats"></div>
@@ -352,11 +352,11 @@ $("stats").innerHTML=[
   ["+"+(con[c1]-con[c2]),`${c1} over ${c2}`],
   [maxLeft+" pts","Still available per driver"]
 ].map(([a,b])=>`<div class="stat"><span class="disp">${esc(a)}</span><small>${esc(b)}</small></div>`).join("");
-$("trackNote").textContent=`Top six after Round ${lastRound}. Max ${maxLeft} points left per driver.`;
+$("trackNote").textContent=`Top ten after Round ${lastRound}. Max ${maxLeft} points left per driver.`;
 
-/* ===== title-fight replay: the top six race through the season, round by round ===== */
+/* ===== title-fight replay: the top ten race through the season, round by round ===== */
 const s=$("trk"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const TOP=dList.slice(0,6),P=d=>TOP.indexOf(d);
+const TOP=dList.slice(0,10),P=d=>TOP.indexOf(d);
 const SNAP=[];{const cum={};TOP.forEach(d=>cum[d]=0);
   SNAP.push({k:"Season 8",t:"Lights out",grid:1,pts:{...cum}});
   TOP.forEach(d=>cum[d]=AFTER_R4[d]||0);
@@ -371,14 +371,25 @@ const HI=Math.max(...SNAP.flatMap(x=>Object.values(x.pts)),10);
 const clamp=v=>v<0?0:v>1?1:v,mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,smooth=t=>t*t*(3-2*t);
 let W=0,H=0,y0=0,narrow=false,el=null,cur=null,anim=null,target=RM?LAST:0,scroll=0,spd=0,lastT=0,playing=false,token=0,started=false,tickKey="";
-const pose=sn=>{const L=narrow?14:28,R=narrow?20:30,gap=narrow?34:46;
+const LANES=[-22,0,22];
+const pose=sn=>{const L=narrow?14:28,R=narrow?20:30,gap=narrow?36:46,carL=narrow?34:44,fs=narrow?13:15;
   const vals=TOP.map(d=>sn.pts[d]);
   const lo=sn.zoom?Math.max(0,Math.floor((Math.min(...vals)-10)/10)*10):0,hi=sn.zoom?Math.max(...vals,lo+10):HI;
-  const depth=2*gap+gap/2;
+  const depth=sn.grid?Math.floor((TOP.length-1)/3)*gap+2*gap/3:0,L0=L+22+depth,R0=R+22;
+  const X=p=>L0+(p-lo)/(hi-lo)*(W-L0-R0);
   const order=sn.grid?[...TOP]:[...TOP].sort((a,b)=>sn.pts[b]-sn.pts[a]||P(a)-P(b));
-  const c={};order.forEach((d,i)=>{c[d]={p:sn.pts[d],g:sn.grid?Math.floor(i/2)*gap+(i%2)*gap/2:0,ln:i%2?1:-1,
-    lab:i%2?(66+(i%4===1?0:22)):-(54+(i%4===0?0:22)),op:sn.grid?0:1,r:i};});
-  return {lo,hi,L0:L+22+(sn.grid?depth:0),R:R+22,c};};
+  const lastX=[1e9,1e9,1e9],occ={u:[[],[],[],[]],d:[[],[],[],[]]},c={};
+  order.forEach((d,i)=>{const p=sn.pts[d],g=sn.grid?Math.floor(i/3)*gap+(i%3)*gap/3:0,x=X(p)-g;
+    let ln=i%3;if(!sn.grid){const pref=[i%3,(i+1)%3,(i+2)%3];ln=pref.find(l=>lastX[l]-x>=carL+4);if(ln==null)ln=pref.reduce((a,b)=>lastX[b]-x>lastX[a]-x?b:a);}
+    lastX[ln]=x;
+    /* label: first free level on the car's side, else the other side */
+    const w=(d.length+1+String(Math.round(p)).length)*fs*.62,a=x<70?x:x>W-70?x-w:x-w/2,b=a+w;
+    const mine=ln===0?"u":ln===2?"d":(i%2?"d":"u"),sides=[mine,mine==="u"?"d":"u"];
+    let pick=null;for(const sd of sides){for(let l=0;l<4&&!pick;l++)if(!occ[sd][l].some(([m,n])=>a<n+10&&b>m-10))pick=[sd,l];if(pick)break;}
+    if(!pick)pick=[mine,[0,1,2,3].reduce((q,l)=>occ[mine][l].length<occ[mine][q].length?l:q,0)];
+    occ[pick[0]][pick[1]].push([a,b]);
+    c[d]={p,g,ln:LANES[ln],lab:pick[0]==="u"?-(56+pick[1]*21):(64+pick[1]*21),op:sn.grid?0:1,r:i};});
+  return {lo,hi,L0,R:R0,c};};
 const lerp=(A,B,t,td)=>({lo:mix(A.lo,B.lo,t),hi:mix(A.hi,B.hi,t),L0:mix(A.L0,B.L0,t),R:mix(A.R,B.R,t),c:Object.fromEntries(TOP.map(d=>{
   const a=A.c[d],b=B.c[d],u=td(d),flip=Math.sign(a.lab)!==Math.sign(b.lab);
   return [d,{p:mix(a.p,b.p,u),g:mix(a.g,b.g,u),ln:mix(a.ln,b.ln,smooth(clamp((u-.25)/.5))),
@@ -392,16 +403,16 @@ const carSVG=col=>`<g class="tr" stroke="${col}" stroke-linecap="round"><line y1
   <ellipse cx="-2" cy="0" rx="4.2" ry="2.4" fill="#05060a"/></g>`;
 const build=()=>{W=s.clientWidth;H=s.clientHeight;if(!W){el=null;return;}narrow=W<520;y0=H*.56;
   const lr=narrow?5:7,lg=narrow?14:20,lx=W-8-5*lg;
-  let st="";for(let r=0;r<15;r++)for(let c=0;c<2;c++)st+=`<rect x="${c*4}" y="${r*4}" width="4" height="4" fill="${(r+c)%2?"#f2f3f6":"#05060a"}"/>`;
+  let st="";for(let r=0;r<18;r++)for(let c=0;c<2;c++)st+=`<rect x="${c*4}" y="${r*4}" width="4" height="4" fill="${(r+c)%2?"#f2f3f6":"#05060a"}"/>`;
   s.innerHTML=`<defs><pattern id="kerb" width="20" height="8" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#e10600"/><rect x="10" width="10" height="8" fill="#f2f3f6"/></pattern></defs>
   <g id="tk"></g>
-  <rect x="0" y="${y0-30}" width="${W}" height="60" fill="#1c2130"/>
-  <rect x="0" y="${y0-38}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/><rect x="0" y="${y0+30}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/>
+  <rect x="0" y="${y0-36}" width="${W}" height="72" fill="#1c2130"/>
+  <rect x="0" y="${y0-44}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/><rect x="0" y="${y0+36}" width="${W}" height="8" fill="url(#kerb)" opacity=".85"/>
   <line id="dash" x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#3a4152" stroke-dasharray="14 12" stroke-width="2"/>
   <g id="stl">${st}</g>
-  <line id="ldr" y1="${y0-40}" y2="${y0+40}" stroke="#e8b941" stroke-width="3"/>
+  <line id="ldr" y1="${y0-46}" y2="${y0+46}" stroke="#e8b941" stroke-width="3"/>
   <g id="lights" opacity="0"><rect x="${lx-lg/2}" y="${18-lr-5}" width="${5*lg}" height="${2*lr+10}" rx="6" fill="#05060a"/>${[0,1,2,3,4].map(i=>`<circle cx="${lx+i*lg}" cy="18" r="${lr}" fill="#2a2f3d"/>`).join("")}</g>
-  <g id="labs">${TOP.map(d=>`<g><line stroke-width="1.5"/><text font-size="${narrow?14:16}" font-weight="600" fill="#f2f3f6">${esc(d)} <tspan></tspan></text></g>`).join("")}</g>
+  <g id="labs">${TOP.map(d=>`<g><line stroke-width="1.5"/><text font-size="${narrow?13:15}" font-weight="600" fill="#f2f3f6">${esc(d)} <tspan></tspan></text></g>`).join("")}</g>
   <g id="cars">${TOP.map(d=>`<g>${carSVG(TEAMS[curTeam[d]]||"#888")}</g>`).join("")}</g>`;
   const kp=s.querySelector("#kerb"),cars=[...s.querySelectorAll("#cars>g")],labs=[...s.querySelectorAll("#labs>g")];
   el={kp,dash:s.querySelector("#dash"),stl:s.querySelector("#stl"),ldr:s.querySelector("#ldr"),tk:s.querySelector("#tk"),lights:s.querySelector("#lights"),
@@ -421,23 +432,23 @@ const render=now=>{requestAnimationFrame(render);const dt=Math.min(64,now-(lastT
   const {lo,hi,L0,R}=cur,x=p=>L0+(p-lo)/(hi-lo)*(W-L0-R);
   const k=[Math.round(lo*2),Math.round(hi*2),W].join();
   if(k!==tickKey){tickKey=k;const step=nice((hi-lo)/Math.max(3,Math.floor(W/100)));let g="";
-    for(let p=Math.ceil(lo/step)*step;p<=hi+.01;p+=step){const px=x(p);if(px<10||px>W-10)continue;g+=`<text x="${px}" y="${H-10}" fill="#9aa1b2" font-size="13" text-anchor="middle">${p}</text><line x1="${px}" x2="${px}" y1="${y0+40}" y2="${H-28}" stroke="#252b3a"/>`;}
+    for(let p=Math.ceil(lo/step)*step;p<=hi+.01;p+=step){const px=x(p);if(px<10||px>W-10)continue;g+=`<text x="${px}" y="${H-10}" fill="#9aa1b2" font-size="13" text-anchor="middle">${p}</text><line x1="${px}" x2="${px}" y1="${y0+48}" y2="${H-28}" stroke="#252b3a"/>`;}
     el.tk.innerHTML=g;}
-  const sx=x(0)+(narrow?18:24);el.stl.setAttribute("transform",`translate(${sx},${y0-30})`);el.stl.setAttribute("opacity",sx<-12?0:1);
+  const sx=x(0)+(narrow?18:24);el.stl.setAttribute("transform",`translate(${sx},${y0-36})`);el.stl.setAttribute("opacity",sx<-12?0:clamp(1-lo/8));
   const ps=TOP.map(d=>cur.c[d].p),lead=Math.max(...ps);el.ldr.setAttribute("x1",x(lead));el.ldr.setAttribute("opacity",Math.max(...TOP.map(d=>cur.c[d].op)));el.ldr.setAttribute("x2",x(lead));
   TOP.forEach((d,i)=>{const c=cur.c[d],C=el.car[i],Lb=el.lab[i];
-    const cx=x(c.p)-c.g,bob=RM?0:Math.sin(now/70+i*1.7)*.55,cy=y0+c.ln*14+bob;
+    const cx=x(c.p)-c.g,bob=RM?0:Math.sin(now/70+i*1.7)*.55,cy=y0+c.ln+bob;
     C.g.setAttribute("transform",`translate(${cx.toFixed(1)},${cy.toFixed(2)})`);
     const v=C.px==null?0:Math.max(0,(cx-C.px)/Math.max(dt,1));C.px=cx;C.v=(C.v||0)*.7+v*.3;
     const len=RM?0:Math.min(narrow?40:64,C.v*110+(spd>.2?6:0)),op=Math.min(.75,C.v*2.2+(spd>.2?.15:0));
     C.tr.forEach((l,j)=>{l.setAttribute("x1",-22);l.setAttribute("x2",-22-len*(j===2?1.3:1));l.setAttribute("opacity",op);});
     const isLead=c.r===0;if(C.lead!==isLead){C.lead=isLead;C.shell.setAttribute("stroke",isLead?"#e8b941":"#05060a");C.shell.setAttribute("stroke-width",isLead?2.2:1.4);C.g.parentNode.appendChild(C.g);}
     const up=c.lab<0,ly=y0+c.lab,anchor=cx<70?"start":cx>W-70?"end":"middle";
-    Lb.ln.setAttribute("x1",cx);Lb.ln.setAttribute("x2",cx);Lb.ln.setAttribute("y1",cy+(up?-11:11));Lb.ln.setAttribute("y2",ly+(up?6:-18));
+    Lb.ln.setAttribute("x1",cx);Lb.ln.setAttribute("x2",cx);Lb.ln.setAttribute("y1",cy+(up?-11:11));Lb.ln.setAttribute("y2",ly+(up?5:-(narrow?14:16)));
     Lb.ln.setAttribute("stroke",TEAMS[curTeam[d]]||"#888");Lb.ln.setAttribute("opacity",c.op*.7);
     Lb.tx.setAttribute("x",cx);Lb.tx.setAttribute("y",ly);Lb.tx.setAttribute("text-anchor",anchor);Lb.tx.setAttribute("opacity",c.op);
-    const gap=Math.round(lead-c.p),val=c.r===0?String(Math.round(c.p)):(gap?"−"+gap:"level");
-    if(val!==Lb.last){Lb.last=val;Lb.v.textContent=val;Lb.v.setAttribute("fill",c.r===0?"#e8b941":"#9aa1b2");}});
+    const val=String(Math.round(c.p));
+    const key=val+(c.r===0?"*":"");if(key!==Lb.last){Lb.last=key;Lb.v.textContent=val;Lb.v.setAttribute("fill",c.r===0?"#e8b941":"#9aa1b2");}});
 };
 const pillFor=i=>SNAP[i].pillOf!=null?SNAP[i].pillOf:i;
 const setCap=i=>{$("capK").textContent=SNAP[i].k;$("capT").textContent=SNAP[i].t;
