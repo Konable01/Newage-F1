@@ -39,6 +39,8 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);heigh
 .next small{color:var(--mute);font-size:14px}
 .next .disp{font-size:34px;display:block}
 .next .tbc{color:var(--gold);font-weight:600;font-size:15px}
+.next.go{cursor:pointer;transition:border-color .15s}.next.go:hover{border-color:var(--red)}
+.votecta{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;min-height:48px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 18px Barlow,sans-serif;letter-spacing:.02em;cursor:pointer}.votecta:hover{filter:brightness(1.12)}
 .track{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px 8px}
 .track header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 .track header p{margin:0;color:var(--mute);font-size:15px}
@@ -341,7 +343,8 @@ const maxLeft=left.reduce((s,c)=>s+26+(c[3]?8:0),0);
 const lastName=CAL.find(c=>c[0]===lastRound)[1];
 
 $("heroSub").textContent=`After Round ${lastRound}, ${lastName}. ${16-done.size} rounds to go.`;
-$("nextBox").innerHTML=nextR?`<small>Next round · R${nextR[0]}</small><span class="disp">${esc(nextR[1])}${nextR[3]?' <span class="tag sp">Sprint</span>':''}</span><small>${esc(nextR[2])}</small><br><span class="tbc">${esc(DATES[nextR[0]]||"Date to be announced")}</span>`:`<span class="disp">Season complete</span>`;
+$("nextBox").innerHTML=nextR?`<small>Next round · R${nextR[0]}</small><span class="disp">${esc(nextR[1])}${nextR[3]?' <span class="tag sp">Sprint</span>':''}</span><small>${esc(nextR[2])}</small><br><span class="tbc">${esc(DATES[nextR[0]]||"Date to be announced")}</span><button class="votecta" type="button">Vote: are you racing?</button>`:`<span class="disp">Season complete</span>`;
+if(nextR){const nb=$("nextBox");nb.classList.add("go");nb.setAttribute("role","button");nb.tabIndex=0;nb.setAttribute("aria-label",`Open Round ${nextR[0]} ${nextR[1]} to vote on attendance`);}
 $("stdNote").textContent=`Official after Round ${lastRound}, ${lastName}.`;
 
 /* stats */
@@ -523,6 +526,9 @@ $("cal").addEventListener("click",e=>{const b=e.target.closest("button[data-r]")
 $("dlgX").addEventListener("click",()=>dlg.close());
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("close",()=>{openR=null});
+const openNext=()=>{if(!nextR)return;openR=nextR[0];renderDlg();if(!dlg.open)dlg.showModal();};
+$("nextBox").addEventListener("click",openNext);
+$("nextBox").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openNext();}});
 let saving=false;
 const setVote=async(r,v)=>{const m=mine();if(!m||saving)return;saving=true;const votes={...(m.votes||{})};votes[r]=v;
   try{const {error}=await sb.from("votes").upsert({user_id:myId,round:r,status:v,updated_at:new Date().toISOString()},{onConflict:"user_id,round"});if(error)throw error;m.votes=votes;}catch(err){alert0("Couldn't save your vote. Try again.");}
@@ -630,7 +636,8 @@ $("adminBox").addEventListener("submit",async e=>{e.preventDefault();if(e.target
 
 /* pages */
 const PAGES=["home","me","standings","calendar","grid","rules","news","admin"];
-const route=()=>{const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+const route=()=>{if(location.hash==="#vote"){history.replaceState(null,"",location.pathname+location.search+"#home");route();openNext();return;}
+  const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
   document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   window.scrollTo(0,0);if(p==="home")draw();};
