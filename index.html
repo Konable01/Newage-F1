@@ -165,6 +165,50 @@ textarea.f{font:16px/1.5 Barlow,sans-serif;padding:10px 12px;border-radius:8px;b
 .two-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.two-a{grid-template-columns:minmax(0,1fr)}}
 .pend{background:linear-gradient(135deg,#2b2410,var(--panel))}
+/* FIA */
+.dlg-h{z-index:2}
+.logo{flex:none}
+.penrow:only-child [data-rm]{display:none}
+[hidden]{display:none!important}
+.bdg{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;line-height:20px;text-align:center}
+.fia-alert{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;text-decoration:none;background:linear-gradient(135deg,#2b2410,var(--panel));border:1px solid var(--gold);border-radius:10px;padding:14px 18px;margin-bottom:16px}
+.fia-alert span{color:var(--gold);font-weight:600}
+.fia-home{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px 8px;margin-bottom:16px}
+.fia-home header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fia-home header a{color:var(--mute);font-size:15px}
+.pen{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.fia-home header+.pen{border-top:0}
+.pen .pr{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:26px;line-height:1.1;color:var(--red)}
+.pen .pr.dim{color:var(--mute)}
+.pen b{font-weight:600;font-size:17px}
+.pen small{display:block;color:var(--mute);font-size:14px}
+.fia{display:grid;gap:16px}
+.form h3{margin:0}
+.form fieldset{border:0;padding:0;margin:0}
+.form legend{font-size:14px;color:var(--mute);padding:0 0 6px}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}
+.form select{width:100%}
+.form .chips label,.form .seg label{display:block;position:relative;font-size:15px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips input,.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span,.seg span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--mute);font-weight:600}
+.seg span{border-radius:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chips input:checked+span,.seg input:checked+span{border-color:var(--red);background:#2a0d10;color:var(--ink)}
+.chips input:focus-visible+span,.seg input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+input.file{padding:10px 12px;height:auto}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+.case{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:56px}
+.case:hover b,.case:focus-visible b{text-decoration:underline}
+.case:focus-visible{outline:2px solid var(--gold)}
+.cnt{font:600 14px Barlow,sans-serif;color:var(--mute);margin-left:8px}
+#fiaDesk summary{cursor:pointer;padding:14px 0 6px;color:var(--mute);font-weight:600}
+.reply,.desc{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.ruling h3{font-size:24px}.ruling .applies{color:var(--gold);font-weight:600}
+.warnbox{margin:0;padding:12px 14px;border:1px solid var(--gold);border-radius:8px;background:#2b2410}
+#caseV video{width:100%;max-height:50vh;background:#000;border-radius:8px;display:block}
+.penrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -172,7 +216,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#grid">Grid</a><a href="#rules">Rules</a><a href="#news">News</a><a href="#admin" id="navAdmin" hidden>Admin</a></div></div></nav>
+<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#fia">FIA<span class="bdg" id="fiaBdg" hidden></span></a><a href="#grid">Grid</a><a href="#rules">Rules</a><a href="#news">News</a><a href="#admin" id="navAdmin" hidden>Admin</a></div></div></nav>
 
 <header class="hero band page" id="home"><div class="wrap">
   <div class="top">
@@ -182,6 +226,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div class="next" id="nextBox"></div>
   </div>
+  <div id="homeFia" hidden></div>
   <div class="track">
     <header><h3>The title fight</h3><p id="trackNote"></p></header>
     <div class="fig" id="fig"><svg id="trk" role="img" aria-label="The top ten drivers racing through the season, placed by championship points"></svg><div class="cap"><small id="capK"></small><b id="capT"></b></div></div>
@@ -192,6 +237,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <a class="go-card" href="#calendar"><b>Calendar</b><span>Results and attendance votes</span></a>
     <a class="go-card" href="#me"><b>My driver</b><span>Your position and next races</span></a>
     <a class="go-card" href="#standings"><b>Standings</b><span>Drivers and constructors</span></a>
+    <a class="go-card" href="#fia"><b>FIA</b><span>Report an incident, see decisions</span></a>
     <a class="go-card" href="#news"><b>Paddock Journal</b><span id="latest">Latest news</span></a>
   </div>
 </div></header>
@@ -217,6 +263,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="cal" id="cal"></div>
 </div></section>
 
+<section class="band page" id="fia"><div class="wrap">
+  <div class="sec-head"><h2>FIA</h2><p>Report a race incident or ask the stewards a question. Decisions are published here and on the home page.</p></div>
+  <div class="fia"><div id="fiaDesk" hidden></div>
+  <div class="two"><div class="fia"><div id="fiaForm"></div><div id="fiaMine" hidden></div></div>
+  <div><h3 style="margin-bottom:12px">Decisions</h3><div class="fia" id="fiaList"></div></div></div></div>
+</div></section>
+<dialog id="caseDlg" aria-labelledby="caseT"><div class="dlg-h"><div><small id="caseK" style="color:var(--mute)"></small><h2 id="caseT"></h2></div><button class="x" id="caseX" aria-label="Close">×</button></div><div class="dlg-b" id="caseB"></div></dialog>
+
 <section class="band page" id="grid"><div class="wrap">
   <div class="sec-head"><h2>The grid</h2><p>Line-ups for the second half of the season.</p></div>
   <div class="teams" id="teams"></div>
@@ -236,6 +290,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Lobby settings</h3><p>AI difficulty is set to 70. That is the minimum pace every driver is expected to match.</p></div>
     <div class="rule"><h3>Disconnections and AI</h3><p>If the AI drives your car for most of the race, you are classified DNF with no points, and the drivers behind you move up. There is no penalty unless it was done on purpose.</p></div>
     <div class="rule"><h3>Finishing the race</h3><p>You must take the chequered flag to score. If you crash or retire and do not cross the line, you are classified DNF with no points, even if the game gives you a finishing position. The only exception is a disconnection (see above).</p></div>
+    <div class="rule"><h3>Incidents and penalties</h3><p>Report incidents on the <a href="#fia">FIA page</a> with the drivers involved and a video. A steward reviews each report, and any penalty is published on the home page.</p></div>
     <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
     <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
   </div>
@@ -490,7 +545,7 @@ $("con").innerHTML=`<thead><tr><th>Pos</th><th>Team</th><th class="n">Pts</th><t
 
 /* shared state from the database */
 const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
-let members=[],allMembers=[],dbNews=[],contacts={},isAdmin=false,myId=null,myEmail="",sb=null,dbState="loading";
+let members=[],allMembers=[],dbNews=[],contacts={},isAdmin=false,isSteward=false,incidents=[],rulings=[],stewards=[],myId=null,myEmail="",sb=null,dbState="loading";
 const mine=()=>allMembers.find(m=>m.id===myId);
 const claimedBy=d=>members.find(m=>m.driver===d);
 const vote=(d,r)=>{const m=claimedBy(d);return m&&m.status==="approved"&&m.votes?m.votes[r]:undefined};
@@ -559,7 +614,8 @@ const renderMe=()=>{const box=$("meBox");
   const ahead=pos>0?dList[pos-1]:null,behind=dList[pos+1];
   const nextRs=left.slice(0,3);
   const att=Object.values(m.votes||{}).filter(v=>v==="in").length;
-  box.innerHTML=`<div class="me"><div class="mecard"><small class="msg"><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)} · ${esc(t)}</small><div class="big">P${pos+1}</div><div class="pts" style="font-size:24px">${drv[d]} pts</div>
+  const myPens=upcoming().filter(p=>p.driver===d),nOpen=openCases().length;
+  box.innerHTML=(isSteward?`<a class="fia-alert" href="#fia"><b>FIA steward: ${nOpen?`${nOpen} report${nOpen>1?"s":""} waiting for a decision`:"no reports waiting"}</b><span>Open the steward desk</span></a>`:"")+myPens.map(p=>`<p class="warnbox" style="margin-bottom:16px"><b>Penalty for ${esc(rName(+p.round))}:</b> ${esc(p.text)}. <a href="#fia">Read the decision</a></p>`).join("")+`<div class="me"><div class="mecard"><small class="msg"><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)} · ${esc(t)}</small><div class="big">P${pos+1}</div><div class="pts" style="font-size:24px">${drv[d]} pts</div>
     <div class="rows" style="margin-top:12px">
       ${ahead?`<div><span>To catch ${esc(ahead)}</span><span>${drv[ahead]-drv[d]} pts</span></div>`:`<div><span>Championship leader</span><span>+${drv[d]-drv[dList[1]]} pts</span></div>`}
       ${behind?`<div><span>Lead over ${esc(behind)}</span><span>${drv[d]-drv[behind]} pts</span></div>`:""}
@@ -584,7 +640,7 @@ $("meBox").addEventListener("submit",async e=>{e.preventDefault();const f=e.targ
   if(res.error){const m=res.error.message||"";msg.textContent=/invalid login/i.test(m)?"Wrong email or password. New here? Tap Create account.":/already registered/i.test(m)?"That email already has an account. Tap Log in.":/password/i.test(m)?"Password must be at least 6 characters.":"Something went wrong: "+m;return;}
   if(a==="up"&&!res.data.session){msg.textContent="Account created. Check your email to confirm it, then log in.";return;}
   msg.textContent="";});
-const renderAll=()=>{renderCal();renderMe();renderDlg();renderNews();if(!$("adminBox").contains(document.activeElement))renderAdmin();};
+const renderAll=()=>{renderCal();renderMe();renderDlg();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();};
 
 
 /* admin */
@@ -611,6 +667,10 @@ const renderAdmin=()=>{const box=$("adminBox");
     <div class="mecard"><h3>Attendance ${nr?"· R"+nr+" "+esc(nextR[1]):""}</h3>
      ${nr?`<pre style="white-space:pre-wrap;margin:10px 0;font:15px/1.6 Barlow,sans-serif;color:#cdd1db">${esc(attText(nr))}</pre><div class="btns"><button class="btn go sm" id="copyAtt">Copy for WhatsApp</button></div><p class="msg" id="copyMsg" style="margin-top:6px"></p>`:'<p class="msg">Season complete.</p>'}</div>
    </div>
+   <div class="mecard"><h3>FIA stewards <small>${stewards.length}</small></h3>
+     ${stewards.map(id=>{const m=allMembers.find(x=>x.id===id);return `<div class="arow"><div class="who"><b>${esc(m?m.driver:"Unlinked account")}</b><small>Reviews every report and publishes decisions</small></div>${b("unsteward",id,"Remove","bad")}</div>`}).join("")||'<p class="msg" style="margin-top:8px">No steward appointed. Admins can still decide cases.</p>'}
+     <div class="btns" style="margin-top:12px"><label for="stwPick" class="msg" style="align-self:center">Appoint</label><select id="stwPick">${appr.filter(m=>!stewards.includes(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.driver)}</option>`).join("")}</select>${b("steward","","Make steward","ok")}</div>
+     <p class="msg" style="margin-top:8px">Admins can also open and decide every case on the <a href="#fia">FIA page</a>.</p></div>
    <div class="two-a">
     <div class="mecard"><h3>Post news</h3>
      <form class="form" id="newsForm" style="max-width:none;margin-top:10px"><label>Type<select id="nwK"><option>News</option><option>Race report</option><option>Transfer news</option><option>Announcement</option><option>Stewards</option></select></label>
@@ -630,34 +690,184 @@ $("adminBox").addEventListener("click",async e=>{
   if(act==="approve")res=await sb.from("members").update({status:"approved"}).eq("user_id",id);
   else if(act==="block")res=await sb.from("members").update({status:"blocked"}).eq("user_id",id);
   else if(act==="reject"||act==="unlink"||act==="unblock")res=await sb.from("members").delete().eq("user_id",id);
+  else if(act==="steward")res=await sb.from("stewards").insert({user_id:$("stwPick").value});
+  else if(act==="unsteward")res=await sb.from("stewards").delete().eq("user_id",id);
   else if(act==="delnews")res=await sb.from("news").delete().eq("id",+id);
   if(res&&res.error){bt.disabled=false;bt.textContent="Failed";return;}
-  await load();renderAll();});
+  await load();if($("adminBox").contains(document.activeElement))document.activeElement.blur();renderAll();});
 $("adminBox").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id!=="newsForm")return;
   const kind=$("nwK").value,title=$("nwT").value.trim(),body=$("nwB").value.trim();if(!title||!body)return;
   $("nwM").textContent="Publishing…";const {error}=await sb.from("news").insert({kind,title,body});
   if(error){$("nwM").textContent="Couldn't publish. Try again.";return;}
   $("nwT").value="";$("nwB").value="";$("nwM").textContent="Published.";await load();renderNews();setTimeout(renderAdmin,1500);});
 
+/* ===== FIA: incident reports, steward desk, published decisions ===== */
+const VID_MAX=50*1024*1024,VID_TOTAL=1024*1024*1024,BUCKET="incident-videos";
+const SEV=["Minor","Moderate","Serious","Severe"];
+const PTYPES={grid:{n:"Grid drop",amt:"Places",t:a=>`${a}-place grid drop`},time:{n:"Time penalty",amt:"Seconds",t:a=>`${a}-second time penalty`},points:{n:"Points deduction",amt:"Points",t:a=>`${a}-point deduction`},
+  back:{n:"Start from the back",t:()=>"Starts from the back of the grid"},quali:{n:"Qualifying ban",t:()=>"Banned from qualifying"},race:{n:"Race ban",t:()=>"Race ban"},other:{n:"Other (write it)"}};
+const rName=r=>{const c=CAL.find(x=>x[0]===r);return c?`R${r} ${c[1]}`:`R${r}`;};
+const opts=(a,sel)=>a.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(sel)?" selected":""}>${esc(l)}</option>`).join("");
+const mb=b=>(b/1048576).toFixed(b<10485760?1:0)+" MB";
+const pensOf=x=>(Array.isArray(x.penalties)?x.penalties:[]).filter(p=>p&&p.driver&&p.text);
+const upcoming=()=>rulings.flatMap(x=>x.outcome==="penalty"?pensOf(x).filter(p=>nextR&&+p.round>=nextR[0]).map(p=>({...p,x})):[]).sort((a,b)=>a.round-b.round);
+const openCases=()=>incidents.filter(i=>i.status==="open");
+const dotOf=d=>`<span class="dot" style="background:${TEAMS[curTeam[d]]||"#555"}"></span>`;
+const OUT={penalty:["Penalty","new"],warning:["Warning","sp"],no_action:["No further action",""]};
+const metaOf=x=>[rName(x.round),x.session,x.lap?"Lap "+x.lap:"",(x.drivers||[]).join(", ")].filter(Boolean).join(" · ");
+const rulingCard=x=>{const o=OUT[x.outcome]||["Decision",""];return `<article class="story ruling"><div><span class="tag ${o[1]}" style="margin-left:0">${o[0]}</span>${x.severity?`<span class="tag">${esc(x.severity)}</span>`:""}</div>
+  ${pensOf(x).map(p=>`<h3>${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}</h3>${x.outcome==="penalty"&&p.round?`<p class="applies">Applies to ${esc(rName(+p.round))}</p>`:""}`).join("")||`<h3>${esc((x.drivers||[]).join(" / ")||"Incident")}: no penalty</h3>`}
+  <p>${esc(x.reason)}</p><p class="msg">${esc(metaOf(x))} · ${esc(fmtT(x.created_at))}</p></article>`;};
+
+/* home: penalties for the coming rounds + decisions from the last 7 days */
+const renderHomeFia=()=>{const up=upcoming(),seen=new Set(up.map(p=>p.x.id)),rec=rulings.filter(x=>!seen.has(x.id)&&Date.now()-new Date(x.created_at)<7*864e5).slice(0,3);
+  const n=isSteward?openCases().length:0,box=$("homeFia");
+  box.hidden=!(up.length||rec.length||n);
+  box.innerHTML=(n?`<a class="fia-alert" href="#fia"><b>${n} report${n>1?"s":""} waiting for a decision</b><span>Open the steward desk</span></a>`:"")+
+   (up.length||rec.length?`<div class="fia-home"><header><h3>FIA decisions</h3><a href="#fia">All decisions</a></header>
+   ${up.map(p=>`<div class="pen"><span class="pr">R${esc(p.round)}</span><div><b>${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}</b><small>${+p.round===nextR[0]?"Next race":"Applies to"} · ${esc(CAL[p.round-1]?CAL[p.round-1][1]:"")}. From ${esc(rName(p.x.round))}${p.x.severity?" · "+esc(p.x.severity):""}</small></div></div>`).join("")}
+   ${rec.map(x=>{const ps=pensOf(x);return `<div class="pen"><span class="pr dim">R${esc(x.round)}</span><div><b>${ps.length?ps.map(p=>`${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}`).join("<br>"):esc((x.drivers||[]).join(" / ")||"Incident")+": no further action"}</b><small>${esc(rName(x.round))} · ${esc(x.session)}</small></div></div>`}).join("")}</div>`:"");
+  const b=$("fiaBdg");b.hidden=!n;b.textContent=n;b.setAttribute("aria-label",n+" reports waiting");document.title=(n?`(${n}) `:"")+"New Age F1";};
+
+/* report form: rebuilt only when the login state changes, so typing and uploads survive refreshes */
+let formKey=null,upXhr=null,upDone=null;
+const renderFiaForm=()=>{const m=mine(),key=[dbState,myId,m&&m.status,m&&m.driver].join();if(key===formKey)return;formKey=key;upDone=null;if(upXhr){upXhr.abort();upXhr=null;}const box=$("fiaForm");
+  const say=t=>box.innerHTML=`<div class="mecard"><h3>Report an incident</h3><p class="msg" style="margin-top:8px">${t}</p></div>`;
+  if(dbState==="loading")return say("Connecting to the league database…");
+  if(dbState==="off")return say("Can't reach the league database right now. Refresh the page in a minute.");
+  if(dbState==="out")return say('<a href="#me">Log in on the My driver page</a> to send a report to the stewards.');
+  if(!m)return say('<a href="#me">Link your driver first</a>, then you can send reports.');
+  if(m.status!=="approved")return say("You can send reports once an admin has approved your driver.");
+  box.innerHTML=`<form class="mecard form" id="incForm" style="max-width:none"><h3>Send to the stewards</h3>
+   <div class="seg" role="group" aria-label="Type"><label><input type="radio" name="kind" value="incident" checked><span>Incident</span></label><label><input type="radio" name="kind" value="query"><span>Question</span></label></div>
+   <div class="f3"><label>Round<select id="inR">${opts(CAL.filter(c=>c[0]<=(nextR?nextR[0]:16)).reverse().map(c=>[c[0],`R${c[0]} ${c[1]}`]),lastRound)}</select></label>
+   <label>Session<select id="inS">${opts(["Race","Sprint","Qualifying","Other"].map(x=>[x,x]),"Race")}</select></label>
+   <label>Lap (if known)<input class="f" id="inL" type="number" inputmode="numeric" min="1" max="100"></label></div>
+   <fieldset><legend>Drivers involved</legend><div class="chips">${ROSTER.map(d=>`<label><input type="checkbox" name="drv" value="${esc(d)}"${d===m.driver?" checked":""}><span>${esc(d)}</span></label>`).join("")}</div></fieldset>
+   <label>What happened?<textarea class="f" id="inD" maxlength="2000" required placeholder="Corner, who did what, and the result"></textarea></label>
+   <label>Video of the incident (up to 50 MB)<input class="f file" id="inV" type="file" accept="video/*,.mkv"></label>
+   <label>Or paste a link to the clip<input class="f" id="inU" type="url" inputmode="url" maxlength="500" placeholder="https://"></label>
+   <p class="msg">Trim the clip to the incident, about 30 seconds. If it's still over 50 MB, upload it to YouTube as unlisted and paste the link.</p>
+   <div class="bar" id="inBar" hidden><i></i></div>
+   <div class="btns"><button class="btn go" type="submit">Send report</button></div><p class="err" id="inM" role="status"></p>
+   <p class="msg">Only you and the stewards can see your report. The decision is published without your name as the reporter.</p></form>`;};
+const MIME={mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mkv:"video/x-matroska",avi:"video/x-msvideo",m4v:"video/x-m4v"};
+const uploadVideo=(file,onP)=>new Promise(async(ok,no)=>{try{
+  const {data}=await sb.auth.getSession();if(!data.session)return no(new Error("login"));
+  const ext=((file.name.match(/\.([a-z0-9]{2,4})$/i)||[])[1]||"mp4").toLowerCase(),type=/^video\//.test(file.type)?file.type:MIME[ext];
+  if(!type)return no(new Error("type"));
+  const path=`${data.session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`,x=upXhr=new XMLHttpRequest();
+  x.open("POST",`${SB_URL}/storage/v1/object/${BUCKET}/${path}`);x.setRequestHeader("Authorization","Bearer "+data.session.access_token);x.setRequestHeader("apikey",SB_KEY);x.setRequestHeader("Content-Type",type);
+  x.upload.onprogress=e=>{if(e.lengthComputable)onP(e.loaded/e.total)};
+  x.onload=()=>{upXhr=null;x.status<300?ok(path):no(new Error("upload "+x.status+" "+x.responseText));};x.onerror=()=>{upXhr=null;no(new Error("network"));};x.onabort=()=>no(new Error("abort"));
+  x.send(file.slice(0,file.size,type));}catch(e){no(e)}});
+$("fiaForm").addEventListener("change",e=>{if(e.target.id!=="inV")return;upDone=null;const f=e.target.files[0];$("inM").textContent=f&&f.size>VID_MAX?`That video is ${mb(f.size)}. The limit is 50 MB: trim it, or paste a link instead.`:"";});
+$("fiaForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,msg=$("inM"),file=$("inV").files[0],link=$("inU").value.trim(),bar=$("inBar"),btn=f.querySelector("button[type=submit]");
+  const kind=f.elements.kind.value,drivers=[...f.querySelectorAll("[name=drv]:checked")].map(x=>x.value),description=$("inD").value.trim();
+  if(!description){msg.textContent="Describe what happened.";return;}
+  if(kind==="incident"&&!drivers.length){msg.textContent="Pick the drivers involved.";return;}
+  if(link&&!/^https:\/\//i.test(link)){msg.textContent="The link must start with https://";return;}
+  if(file&&file.size>VID_MAX){msg.textContent=`That video is ${mb(file.size)}. The limit is 50 MB: trim it, or paste a link instead.`;return;}
+  btn.disabled=true;
+  try{let path=upDone;
+    if(file&&!path){bar.hidden=false;msg.textContent="Uploading video… keep this page open.";path=upDone=await uploadVideo(file,p=>{bar.firstElementChild.style.width=Math.round(p*100)+"%";msg.textContent=p<1?`Uploading video… ${Math.round(p*100)}%. Keep this page open.`:"Finishing upload…";});}
+    msg.textContent="Sending…";
+    const {error}=await sb.from("incidents").insert({kind,round:+$("inR").value,session:$("inS").value,lap:+$("inL").value||null,drivers,description,video_path:path||null,video_bytes:path?file.size:null,video_link:link?link.replace(/^https/i,"https"):null});
+    if(error)throw error;
+    formKey=null;renderFiaForm();$("inM").textContent="Sent. It's on the steward's desk now. You can follow it under My reports.";$("inM").style.color="#bff3d4";
+    await load().catch(()=>{});renderFia();
+  }catch(err){if(err.message==="abort")return;bar.hidden=true;btn.disabled=false;const t=String(err.message||"");
+    msg.textContent=t==="type"?"That file isn't a video the site can take. Use MP4 or MOV.":/413|exceeded|too large/i.test(t)?"The video is too big. Trim it, or paste a link instead.":/^upload|network/.test(t)?"The video didn't upload. Check your connection and tap Send again, or paste a link.":"Couldn't send the report. Try again.";}});
+
+const caseRow=i=>`<button class="arow case" type="button" data-case="${i.id}"><span class="who"><b>#${i.id} ${i.kind==="query"?"Question":esc((i.drivers||[]).join(" / ")||"Incident")}</b><small>${esc(rName(i.round))} · ${esc(i.session)}${i.lap?" · Lap "+i.lap:""} · from ${esc(i.reporter_driver||"a former driver")} · ${esc(fmtT(i.created_at))}</small></span><span class="tag ${i.status==="open"?"new":""}">${i.status==="open"?(i.video_path||i.video_link?"Video · ":"")+"Decide":i.status==="closed"?"Decided":"Answered"}</span></button>`;
+const renderFia=()=>{renderFiaForm();renderHomeFia();
+  const desk=$("fiaDesk");desk.hidden=!isSteward;
+  if(isSteward){const op=openCases().slice().reverse(),cl=incidents.filter(i=>i.status!=="open"),used=incidents.reduce((s,i)=>s+(i.video_path?+i.video_bytes||0:0),0);
+    desk.innerHTML=`<div class="mecard${op.length?" pend":""}"><h3>Steward desk <small class="cnt">${op.length} waiting</small></h3>${op.map(caseRow).join("")||'<p class="msg" style="margin-top:8px">No reports waiting.</p>'}
+     ${cl.length?`<details><summary>Finished cases (${cl.length})</summary>${cl.map(caseRow).join("")}</details>`:""}
+     <p class="msg" style="margin-top:10px">Video space used: ${mb(used)} of 1 GB.${used>VID_TOTAL*.7?' <b style="color:var(--gold)">Getting full: open finished cases and delete their videos.</b>':""}</p></div>`;}
+  const my=incidents.filter(i=>i.reporter===myId&&myId);$("fiaMine").hidden=!my.length;
+  $("fiaMine").innerHTML=`<div class="mecard"><h3>My reports</h3>${my.map(i=>{const x=rulings.find(r=>r.incident_id===i.id);return `<div class="arow"><div class="who"><b>${i.kind==="query"?"Question":esc((i.drivers||[]).join(" / ")||"Incident")}</b><small>${esc(rName(i.round))} · ${esc(i.session)} · sent ${esc(fmtT(i.created_at))}</small>${i.status==="dismissed"&&i.reply?`<p class="reply">Stewards: ${esc(i.reply)}</p>`:""}</div><span class="tag ${i.status==="open"?"sp":""}">${i.status==="open"?"Waiting for decision":x?esc(OUT[x.outcome][0]):"Answered"}</span></div>`}).join("")}</div>`;
+  $("fiaList").innerHTML=rulings.map(rulingCard).join("")||'<p class="msg">No decisions published yet.</p>';};
+
+/* steward: one case */
+const cdlg=$("caseDlg");let openC=null;
+const penRow=(inc,d)=>`<div class="penrow"><label>Driver<select data-p="driver">${opts(ROSTER.map(x=>[x,x]),d||"")}</select></label><label>Penalty<select data-p="type">${opts(Object.entries(PTYPES).map(([k,v])=>[k,v.n]),"grid")}</select></label>
+  <label data-w="amt"><span>Places</span><input class="f" data-p="amt" type="number" inputmode="numeric" min="1" max="999" value="5"></label><label data-w="txt" hidden>Write the penalty<input class="f" data-p="txt" maxlength="120"></label>
+  <label>Applies to<select data-p="round">${opts(CAL.filter(c=>c[0]===inc.round||!done.has(c[0])).map(c=>[c[0],`R${c[0]} ${c[1]}`]),nextR?nextR[0]:inc.round)}</select></label><button class="btn sm" type="button" data-rm>Remove</button></div>`;
+const syncPen=r=>{const t=PTYPES[r.querySelector("[data-p=type]").value],a=r.querySelector("[data-w=amt]");a.hidden=!t.amt;if(t.amt)a.firstElementChild.textContent=t.amt;r.querySelector("[data-w=txt]").hidden=!!t.t;};
+const syncCase=()=>{const f=$("ruleForm");if(!f)return;const o=f.elements.outcome.value;
+  f.querySelector("#cPen").hidden=o!=="penalty";f.querySelector("#cWarn").hidden=o!=="warning";f.querySelector("#cSev").hidden=o==="private";
+  f.querySelector("#cWhyL").textContent=o==="private"?"Reply to the reporter (private)":"Conclusion (published on the website)";f.querySelector("button[type=submit]").textContent=o==="private"?"Send reply and close":"Publish decision";};
+const openCase=async id=>{const i=incidents.find(x=>x.id===id);if(!i||!isSteward)return;openC=id;const x=rulings.find(r=>r.incident_id===id),me=mine(),first=(i.drivers||[]).find(d=>d!==i.reporter_driver)||(i.drivers||[])[0];
+  $("caseK").textContent=`${rName(i.round)} · ${i.session}${i.lap?" · Lap "+i.lap:""}`;$("caseT").textContent=i.kind==="query"?`Question #${i.id}`:`Incident #${i.id}`;
+  const conflict=me&&(i.reporter===myId||(i.drivers||[]).includes(me.driver));
+  $("caseB").innerHTML=`${conflict&&i.status==="open"?`<p class="warnbox">You're part of this case. To keep it fair, let another steward or admin decide it.</p>`:""}
+   <div><p class="msg">Reported by <b style="color:var(--ink)">${esc(i.reporter_driver||"a former driver")}</b> · ${esc(fmtT(i.created_at))}</p>${(i.drivers||[]).length?`<p class="msg">Drivers involved: <b style="color:var(--ink)">${esc(i.drivers.join(", "))}</b></p>`:""}<p class="desc">${esc(i.description)}</p></div>
+   <div id="caseV">${i.video_path?'<p class="msg">Loading video…</p>':""}</div>${i.video_link?`<p style="margin:0;overflow-wrap:anywhere"><a href="${esc(i.video_link)}" target="_blank" rel="noopener noreferrer">Open the clip link</a> <span class="msg">${esc(i.video_link)}</span></p>`:""}${!i.video_path&&!i.video_link?'<p class="msg">No video attached.</p>':""}
+   ${i.status==="open"?`<form class="form" id="ruleForm" style="max-width:none"><h3>Your decision</h3>
+     <div class="seg wrapseg" role="group" aria-label="Decision">${[["penalty","Penalty"],["warning","Warning"],["no_action","No action"],["private","Private reply"]].map(([v,l])=>`<label><input type="radio" name="outcome" value="${v}"${v===(i.kind==="query"?"private":"penalty")?" checked":""}><span>${l}</span></label>`).join("")}</div>
+     <label id="cSev">Severity<select id="cSevS"><option value="">Not set</option>${opts(SEV.map(s=>[s,s]),"")}</select></label>
+     <div id="cPen"><div id="cPens">${penRow(i,first)}</div><button class="btn sm" type="button" id="addPen">Add another driver</button></div>
+     <label id="cWarn">Driver warned<select id="cWarnD">${opts(ROSTER.map(d=>[d,d]),first||"")}</select></label>
+     <label><span id="cWhyL"></span><textarea class="f" id="cWhy" maxlength="2000" required></textarea></label>
+     <div class="btns"><button class="btn go" type="submit"></button></div><p class="err" id="cM" role="status"></p></form>`
+    :`${x?rulingCard(x):`<div class="mecard"><h3>Private reply</h3><p class="desc">${esc(i.reply||"")}</p></div>`}
+     <div class="btns"><button class="btn bad sm" type="button" data-cact="reopen">${x?"Withdraw decision and reopen":"Reopen"}</button>${i.video_path?'<button class="btn bad sm" type="button" data-cact="delvid">Delete video</button>':""}</div><p class="err" id="cM" role="status"></p>`}`;
+  document.querySelectorAll("#cPens .penrow").forEach(syncPen);syncCase();if(!cdlg.open)cdlg.showModal();$("caseB").scrollTop=0;
+  if(i.video_path){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(i.video_path,7200);if(openC!==id)return;const v=$("caseV");
+    v.innerHTML=error||!data?'<p class="msg">The video couldn\'t be loaded. Close this and try again.</p>':`<video controls playsinline preload="metadata" src="${esc(data.signedUrl)}"></video><p class="msg" style="margin-top:6px"><a href="${esc(data.signedUrl)}" target="_blank" rel="noopener">Open video in a new tab</a> if it doesn't play here.</p>`;}};
+$("fiaDesk").addEventListener("click",e=>{const b=e.target.closest("[data-case]");if(b)openCase(+b.dataset.case);});
+$("caseX").addEventListener("click",()=>cdlg.close());
+cdlg.addEventListener("close",()=>{openC=null;$("caseB").innerHTML="";});
+$("caseB").addEventListener("change",e=>{if(e.target.name==="outcome")syncCase();if(e.target.dataset.p==="type")syncPen(e.target.closest(".penrow"));});
+$("caseB").addEventListener("click",async e=>{const i=incidents.find(x=>x.id===openC);if(!i)return;
+  if(e.target.id==="addPen"){$("cPens").insertAdjacentHTML("beforeend",penRow(i,""));return;}
+  if(e.target.dataset.rm!=null){if(document.querySelectorAll("#cPens .penrow").length>1)e.target.closest(".penrow").remove();return;}
+  const b=e.target.closest("[data-cact]");if(!b)return;
+  if(!b.dataset.armed){const t=b.textContent;b.dataset.armed="1";b.textContent="Sure?";setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.armed;b.textContent=t;}},4000);return;}
+  b.disabled=true;let res;
+  if(b.dataset.cact==="reopen")res=i.status==="closed"?await sb.from("rulings").delete().eq("incident_id",i.id):await sb.from("incidents").update({status:"open",reply:null}).eq("id",i.id);
+  else{res=await sb.storage.from(BUCKET).remove([i.video_path]);if(!res.error)res=await sb.from("incidents").update({video_path:null,video_bytes:null}).eq("id",i.id);}
+  if(res.error){b.disabled=false;$("cM").textContent="That didn't work. Try again.";return;}
+  await load().catch(()=>{});renderFia();openCase(i.id);});
+$("caseB").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id!=="ruleForm")return;const i=incidents.find(x=>x.id===openC),f=e.target,msg=$("cM"),o=f.elements.outcome.value,reason=$("cWhy").value.trim();if(!i)return;
+  if(!reason){msg.textContent="Write your conclusion first.";return;}
+  let penalties=[];
+  if(o==="penalty"){for(const r of f.querySelectorAll(".penrow")){const g=k=>r.querySelector(`[data-p=${k}]`).value,type=g("type"),T=PTYPES[type],amt=Math.floor(+g("amt")),text=T.t?T.t(amt):g("txt").trim();
+      if(T.amt&&!(amt>0)){msg.textContent=`Enter the number of ${T.amt.toLowerCase()}.`;return;}if(!text){msg.textContent="Write the penalty.";return;}
+      penalties.push({driver:g("driver"),type,amount:T.amt?amt:null,text,round:+g("round")});}}
+  if(o==="warning")penalties=[{driver:$("cWarnD").value,type:"warning",text:"Warning"}];
+  const btn=f.querySelector("button[type=submit]");btn.disabled=true;msg.textContent="Saving…";
+  const res=o==="private"?await sb.from("incidents").update({status:"dismissed",reply:reason}).eq("id",i.id):await sb.from("rulings").insert({incident_id:i.id,round:i.round,session:i.session,lap:i.lap,drivers:i.drivers||[],outcome:o,severity:$("cSevS").value||null,penalties,reason});
+  if(res.error){btn.disabled=false;msg.textContent=res.error.code==="23505"?"Another steward has already decided this case. Refresh the page.":"Couldn't save. Try again.";return;}
+  await load().catch(()=>{});renderFia();renderMe();cdlg.close();});
+
 /* pages */
-const PAGES=["home","me","standings","calendar","grid","rules","news","admin"];
+const PAGES=["home","me","standings","calendar","fia","grid","rules","news","admin"];
 const route=()=>{if(location.hash==="#vote"){history.replaceState(null,"",location.pathname+location.search+"#home");route();openNext();return;}
   const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
   document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const on=document.querySelector(".links a[aria-current]"),ln=document.querySelector(".links");if(on)ln.scrollLeft=on.offsetLeft-ln.offsetLeft-(ln.clientWidth-on.offsetWidth)/2;
   window.scrollTo(0,0);if(p==="home")draw();};
 window.addEventListener("hashchange",route);route();
 /* connect to Supabase (logins, profiles, votes) */
 const SB_URL="https://ytzehevumegkapstjgou.supabase.co",SB_KEY="sb_publishable__J_686BCBSnagFqRvlOTQA_xDSKDal_";
-const load=async()=>{const [m,v,n]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50)]);
+const load=async()=>{const [m,v,n,ru]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50),sb.from("rulings").select("id,incident_id,round,session,lap,drivers,outcome,severity,penalties,reason,created_at").order("created_at",{ascending:false}).limit(200)]);
   if(m.error||v.error)throw m.error||v.error;
   const map={};(m.data||[]).forEach(x=>{if(ROSTER.includes(x.driver)&&["pending","approved","blocked"].includes(x.status))map[x.user_id]={id:x.user_id,driver:x.driver,status:x.status,at:x.created_at,votes:{}}});
   (v.data||[]).forEach(x=>{const mm=map[x.user_id];if(mm&&(x.status==="in"||x.status==="out"))mm.votes[+x.round]=x.status});
   allMembers=Object.values(map);members=allMembers.filter(x=>x.status!=="blocked");
   dbNews=n.error?[]:(n.data||[]);
+  if(!ru.error)rulings=ru.data||[];
   isAdmin=false;contacts={};
+  if(!myId){isSteward=false;incidents=[];stewards=[];}
+  else{const [st,inc]=await Promise.all([sb.from("stewards").select("user_id"),sb.from("incidents").select("*").order("created_at",{ascending:false}).limit(500)]);
+    stewards=(st.data||[]).map(x=>x.user_id);if(!inc.error)incidents=inc.data||[];}
   if(myId){const a=await sb.from("admins").select("user_id").eq("user_id",myId);isAdmin=!a.error&&(a.data||[]).length>0;
     if(isAdmin){const c=await sb.from("member_contacts").select("user_id,email");(c.data||[]).forEach(x=>contacts[x.user_id]=x.email||"");}}
+  isSteward=!!myId&&(isAdmin||stewards.includes(myId));
   $("navAdmin").hidden=!isAdmin;};
 const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||"":"";dbState=myId?"ok":"out";};
 (async()=>{try{
@@ -665,7 +875,7 @@ const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||
   sb=window.supabase.createClient(SB_URL,SB_KEY);
   const {data}=await sb.auth.getSession();setUser(data.session);await load();renderAll();
   sb.auth.onAuthStateChange((ev,s)=>{setUser(s);load().then(renderAll,renderAll);});
-  setInterval(()=>{if(!document.hidden)load().then(()=>{renderCal();renderDlg();if(dbState==="ok"&&!$("meBox").contains(document.activeElement))renderMe();renderNews();if(!$("adminBox").contains(document.activeElement))renderAdmin();},()=>{})},60000);
+  setInterval(()=>{if(!document.hidden)load().then(()=>{renderCal();renderDlg();if(dbState==="ok"&&!$("meBox").contains(document.activeElement))renderMe();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();},()=>{})},60000);
 }catch(err){dbState="off";renderAll();}})();
 
 /* grid */
