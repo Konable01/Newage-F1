@@ -93,7 +93,7 @@ tr.out td{color:var(--mute)}
 .team h3{display:flex;align-items:center;font-size:22px}
 .team ul{list-style:none;padding:0;margin:8px 0 0}
 .team li{padding:4px 0;display:flex;justify-content:space-between;gap:8px}
-.team li span:last-child{color:var(--mute);white-space:nowrap}
+.team li>span:last-child{color:var(--mute);white-space:nowrap}
 .vac{color:var(--mute);font-style:italic}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
@@ -209,6 +209,22 @@ input.file{padding:10px 12px;height:auto}
 .warnbox{margin:0;padding:12px 14px;border:1px solid var(--gold);border-radius:8px;background:#2b2410}
 #caseV video{width:100%;max-height:50vh;background:#000;border-radius:8px;display:block}
 .penrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+/* driver overall */
+.ovb{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:22px;line-height:1.2;min-width:54px;text-align:center;background:var(--line);border-radius:6px;padding:2px 8px;color:var(--ink);flex:none}
+.ovb.g3{background:var(--gold);color:#1a1405}
+.up{color:#4fd58b;font-weight:600}.down{color:#ff8a85;font-weight:600}.flat{color:var(--mute);font-weight:600}
+.drvbtn{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:6px;padding:4px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.drvbtn .nm{flex:1;display:grid;line-height:1.25}.drvbtn .nm small{color:var(--mute);font-size:14px}
+.drvbtn:hover b,.drvbtn:focus-visible b{text-decoration:underline}.drvbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ovrank{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 24px;margin-top:8px}
+.ovrank .rk{width:24px;color:var(--mute);font-weight:600;text-align:right}
+.ovtop{display:flex;align-items:end;gap:6px 18px;flex-wrap:wrap}
+.ovsum{display:grid;gap:2px;padding-bottom:8px}
+.ovcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:16px}
+.ovcols h4{margin:0 0 4px;font-size:16px}
+.rows.why div span:first-child{overflow-wrap:anywhere}
+.ovh{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em 3.4em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.ovh small{display:block;color:var(--mute);font-size:13px}.ovh .bar i{background:var(--gold)}.ovh>:nth-last-child(-n+2){text-align:right}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -269,11 +285,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="two"><div class="fia"><div id="fiaForm"></div><div id="fiaMine" hidden></div></div>
   <div><h3 style="margin-bottom:12px">Decisions</h3><div class="fia" id="fiaList"></div></div></div></div>
 </div></section>
+<dialog id="ovDlg" aria-labelledby="ovT"><div class="dlg-h"><div><small id="ovK" style="color:var(--mute)"></small><h2 id="ovT"></h2></div><button class="x" id="ovX" aria-label="Close">×</button></div><div class="dlg-b" id="ovB"></div></dialog>
 <dialog id="caseDlg" aria-labelledby="caseT"><div class="dlg-h"><div><small id="caseK" style="color:var(--mute)"></small><h2 id="caseT"></h2></div><button class="x" id="caseX" aria-label="Close">×</button></div><div class="dlg-b" id="caseB"></div></dialog>
 
 <section class="band page" id="grid"><div class="wrap">
-  <div class="sec-head"><h2>The grid</h2><p>Line-ups for the second half of the season.</p></div>
+  <div class="sec-head"><h2>The grid</h2><p>Line-ups for the second half of the season, with every driver's overall. Tap a driver to see how he got there.</p></div>
   <div class="teams" id="teams"></div>
+  <div class="mecard" style="margin-top:16px"><h3>Overall ranking</h3><div class="ovrank" id="ovRank"></div></div>
   <div class="rules" style="margin-top:16px">
     <div class="rule"><h3>Reserve drivers</h3><p id="reserves"></p></div>
     <div class="rule"><h3>Driver changes</h3><p id="moves"></p></div>
@@ -291,6 +309,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Disconnections and AI</h3><p>If the AI drives your car for most of the race, you are classified DNF with no points, and the drivers behind you move up. There is no penalty unless it was done on purpose.</p></div>
     <div class="rule"><h3>Finishing the race</h3><p>You must take the chequered flag to score. If you crash or retire and do not cross the line, you are classified DNF with no points, even if the game gives you a finishing position. The only exception is a disconnection (see above).</p></div>
     <div class="rule"><h3>Incidents and penalties</h3><p>Report incidents on the <a href="#fia">FIA page</a> with the drivers involved and a video. A steward reviews each report, and any penalty is published on the home page. Time penalties, points deductions and disqualifications update the results and both championships as soon as they are published.</p></div>
+    <div class="rule"><h3>Driver overall</h3><p>Your overall is your average points per race started, from Round 4 on, plus or minus your clean-driving score. It updates after every race and every stewards' decision.</p><div class="ptab" id="ptOvr"></div><p>Sprint points don't count, and missing a race doesn't change it. Clean finishes count from Round 11, when incident reports opened.</p></div>
     <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
     <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
   </div>
@@ -385,6 +404,12 @@ const NEWS=[
 const SAVED_RULINGS=[{id:4,round:11,session:"Race",outcome:"penalty",penalties:[{driver:"César",type:"time",amount:23,round:11,text:"23-second time penalty"}]}];
 /* Rulings whose news has been written or corrected by hand: no automatic story or "written before" note. */
 const WRITTEN_UP=[4];
+/* Driver overall = average race points per start (from round `from`) + clean-driving score.
+   Only published stewards' decisions count, for the driver at fault. */
+const OVR={from:4,cleanFrom:11,clean:.2,warn:.2,sev:{Minor:.5,Moderate:1,Serious:1.5,Severe:2},unset:1};
+/* Drivers who started a race but are missing from its classification above (finished outside the points) */
+const EXTRA_STARTS={4:["Edward","Nikkos","Kcreator"],10:["Young Aaron"]};
+const SAVED_CONDUCT=[{id:4,round:11,outcome:"penalty",severity:"Severe",penalties:[{driver:"César",text:"23-second time penalty"}]}];
 /* ===== END DATA ===== */
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -582,17 +607,59 @@ $("drv").innerHTML=`<thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Tea
  dList.map((d,i)=>{const t=curTeam[d],gone=d in LEFT;const tag=gone?'<span class="tag">Left</span>':RESERVES.includes(d)?'<span class="tag">Reserve</span>':NEW.includes(d)?'<span class="tag new">New</span>':'';
   return `<tr class="${i===0?"p1":""} ${gone?"out":""}"><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)}${tag}</td><td class="hide-s">${esc(t)}</td><td class="n pts">${drv[d]}</td><td class="n">${i?"−"+(drv[d1]-drv[d]):"Leader"}</td></tr>`}).join("")+`</tbody>`;
 $("con").innerHTML=`<thead><tr><th>Pos</th><th>Team</th><th class="n">Pts</th><th class="n">Gap</th></tr></thead><tbody>`+
- cList.map((t,i)=>`<tr class="${i===0?"p1":""}"><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</td><td class="n pts">${con[t]}</td><td class="n">${i?"−"+(con[c1]-con[t]):"Leader"}</td></tr>`).join("")+`</tbody>`;
-$("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li><span>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</span><span>${drv[d]} pts</span></li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");};
+ cList.map((t,i)=>`<tr class="${i===0?"p1":""}"><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</td><td class="n pts">${con[t]}</td><td class="n">${i?"−"+(con[c1]-con[t]):"Leader"}</td></tr>`).join("")+`</tbody>`;};
 renderStd();
+/* ===== driver overall ===== */
+const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
+let conduct=SAVED_CONDUCT;try{const c=JSON.parse(localStorage.getItem("naf1-conduct"));if(Array.isArray(c))conduct=c;}catch(e){}
+const r1=x=>Math.round(x*10+1e-6)/10,sg=x=>(x>0?"+":x<0?"−":"±")+Math.abs(x).toFixed(1),cls=x=>x>0?"up":x<0?"down":"flat";
+const show=x=>Math.max(0,x).toFixed(1);
+let OV={},ovList=[];
+const calcOvr=()=>{OV={};const races=[...HISTORY,...SESS].filter(x=>x.type==="race"&&x.round>=OVR.from).sort((a,b)=>a.round-b.round);
+  [...new Set([...Object.keys(curTeam)])].forEach(d=>{let tot=0,n=0,cond=0,now=null;const hist=[];
+    races.forEach(s=>{const i=s.order.findIndex(o=>o[0]===d),start=i>=0||(EXTRA_STARTS[s.round]||[]).includes(d),out=(s.dnf||[]).includes(d);
+      const acts=conduct.filter(x=>+x.round===s.round&&pensOf(x).some(p=>p.driver===d)).map(x=>{const w=x.outcome==="warning",v=w?OVR.warn:OVR.sev[x.severity]??OVR.unset;
+        return [w?"Stewards' warning":`Penalty: ${pensOf(x).filter(p=>p.driver===d).map(p=>p.text).join(", ")}${x.severity?" ("+x.severity.toLowerCase()+")":""}`,-v];});
+      const h={r:s.round,n:CAL[s.round-1][1],start,before:now};hist.push(h);
+      if(!start&&!acts.length){h.res="Did not race";h.after=now;h.rows=[];return;}
+      const pts=start?(sessPts(s)[d]||[0])[0]:0;if(start){tot+=pts;n++;}
+      if(start&&i>=0&&!out&&!acts.length&&s.round>=OVR.cleanFrom)acts.push(["Clean finish, no penalties",OVR.clean]);
+      const c=acts.reduce((a,x)=>a+x[1],0);cond+=c;
+      h.res=!start?"Did not race":out?((s.dsq||[]).includes(d)?"DSQ":"DNF"):i>=0?"P"+(i+1):"Outside the points";h.pts=pts;
+      if(!n){h.after=now;h.rows=acts;return;}
+      now=r1(tot/n+cond);h.after=now;
+      h.rows=[...(start?[[`${h.res}, ${pts} point${pts===1?"":"s"}`,r1(now-(h.before??0)-c)]]:[]),...acts];});
+    OV[d]={v:now,n,hist,avg:n?r1(tot/n):null,cond:r1(cond)};});
+  ovList=ROSTER.filter(d=>OV[d]&&OV[d].v!=null).sort((a,b)=>OV[b].v-OV[a].v||OV[b].n-OV[a].n||a.localeCompare(b));};
+const lastCh=d=>{const h=OV[d].hist.at(-1);return h&&h.before!=null&&h.after!=null?r1(h.after-h.before):null;};
+const ovBadge=d=>{const o=OV[d];return `<span class="ovb${ovList.indexOf(d)>=0&&ovList.indexOf(d)<3?" g3":""}">${o&&o.v!=null?show(o.v):"–"}</span>`;};
+const ovMove=d=>{const c=lastCh(d);return c==null?(OV[d].v==null?"Not rated yet":OV[d].hist.at(-1)?.start?"First rating":""):c===0?"No change":`<span class="${cls(c)}">${sg(c)}</span> last race`;};
+const drvBtn=(d,sub,lead="")=>`<button class="drvbtn" type="button" data-ov="${esc(d)}" aria-label="${esc(d)}, overall ${OV[d].v==null?"not rated yet":show(OV[d].v)}">${lead}<span class="nm"><b>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</b><small>${sub}</small></span>${ovBadge(d)}</button>`;
+const ovProfile=d=>{const o=OV[d],h=o.hist.at(-1),rk=ovList.indexOf(d)+1,c=lastCh(d),max=Math.max(1,...o.hist.map(x=>x.after||0));
+  if(o.v==null)return `<p class="msg">Not rated yet. ${esc(d)} gets an overall after his next race.</p>`;
+  return `<div class="ovtop"><div class="big">${show(o.v)}</div><div class="ovsum"><b>${rk?`${rk===1?"Best":"#"+rk} of ${ovList.length} drivers`:"Overall"}</b><span>${c==null?"":c===0?'<span class="flat">No change after the last race</span>':`<span class="${cls(c)}">${sg(c)}</span> after ${esc(h.n)}`}</span></div></div>
+   <div class="ovcols"><div><h4>${c==null&&h.start?"First rating":"What changed"} · R${h.r} ${esc(h.n)}</h4><div class="rows why">${h.rows.length?h.rows.map(([t,v])=>`<div><span>${esc(t)}</span><span class="${cls(v)}">${sg(v)}</span></div>`).join(""):"<div><span>Did not race, so nothing changed</span><span>±0.0</span></div>"}${h.before!=null?`<div><span>Overall</span><span>${show(h.before)} → ${show(h.after)}</span></div>`:""}</div>
+    <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean-driving score</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div></div>
+    <p class="msg" style="margin-top:10px">${o.n<3?`Only ${o.n} race${o.n===1?"":"s"} so far, so it will move a lot. `:""}${h.rows.some(x=>x[1]<0&&h.start&&x===h.rows[0])?"A result below your average pulls it down. ":""}<a href="#rules" data-ovx>How the overall works</a></p></div>
+    <div><h4>Race by race</h4>${o.hist.slice(o.hist.findIndex(x=>x.start)).map(x=>`<div class="ovh"><span>R${x.r} ${esc(x.n)}<small>${esc(x.res)}${x.start&&x.res!=="Outside the points"&&x.res!=="DNF"&&x.res!=="DSQ"?`, ${x.pts} pts`:""}</small></span><span class="bar"><i style="width:${Math.max(0,(x.after||0)/max*100)}%"></i></span><b>${x.after==null?"–":show(x.after)}</b><span class="${x.before==null||x.after==null?"flat":cls(r1(x.after-x.before))}">${x.before==null||x.after==null?"":sg(r1(x.after-x.before))}</span></div>`).join("")}</div></div>`;};
+const ovd=$("ovDlg");let openO=null;
+const renderOvDlg=()=>{if(!openO)return;$("ovK").textContent=`${curTeam[openO]} · ${drv[openO]||0} championship points`;$("ovT").textContent=openO;$("ovB").innerHTML=ovProfile(openO);};
+const renderGrid=()=>{calcOvr();
+  $("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li>${drvBtn(d,`${drv[d]} pts${ovMove(d)?" · "+ovMove(d):""}`)}</li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");
+  $("ovRank").innerHTML=ovList.map((d,i)=>drvBtn(d,ovMove(d)||`${OV[d].n} races`,`<span class="rk">${i+1}</span>`)).join("");renderOvDlg();};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(b){openO=b.dataset.ov;renderOvDlg();ovd.showModal();$("ovB").parentNode.scrollTop=0;}if(e.target.closest("[data-ovx]")||e.target===ovd||e.target.id==="ovX")ovd.close();});
+ovd.addEventListener("close",()=>{openO=null});
+$("ptOvr").innerHTML=[["Clean finish",sg(OVR.clean)],["Warning",sg(-OVR.warn)],...Object.entries(OVR.sev).map(([k,v])=>[k+" penalty",sg(-v)])].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
 /* a decision was published, changed or withdrawn: redo every number on the site */
 const syncRulings=()=>{const slim=rulings.filter(isPen).map(x=>({id:x.id,round:x.round,session:x.session,outcome:x.outcome,penalties:pensOf(x)})).sort((a,b)=>a.id-b.id);
   try{localStorage.setItem("naf1-rulings",JSON.stringify(slim));}catch(e){}
-  const was=JSON.stringify([drv,con,SESS]);active=slim;recalc();if(JSON.stringify([drv,con,SESS])===was)return;
+  conduct=rulings.filter(x=>isPen(x)||x.outcome==="warning").map(x=>({id:x.id,round:x.round,outcome:x.outcome,severity:x.severity,penalties:pensOf(x).map(p=>({driver:p.driver,text:p.text}))})).sort((a,b)=>a.id-b.id);
+  try{localStorage.setItem("naf1-conduct",JSON.stringify(conduct));}catch(e){}
+  const was=JSON.stringify([drv,con,SESS]);active=slim;recalc();renderGrid();if(JSON.stringify([drv,con,SESS])===was)return;
   stop();makeSnaps();target=LAST;setCap(LAST);build();renderStats();renderStd();};
 
 /* shared state from the database */
-const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
+renderGrid();
 let members=[],allMembers=[],dbNews=[],contacts={},isAdmin=false,isSteward=false,incidents=[],rulings=[],stewards=[],myId=null,myEmail="",sb=null,dbState="loading";
 const mine=()=>allMembers.find(m=>m.id===myId);
 const claimedBy=d=>members.find(m=>m.driver===d);
@@ -651,7 +718,7 @@ const renderMe=()=>{const box=$("meBox");
   if(dbState==="out"){box.innerHTML=`<div class="me"><div class="mecard"><h3>Log in</h3><p class="msg" style="margin:6px 0 14px">First time here? Enter your email, choose a password and tap Create account.</p>
     <form class="form" id="lg"><label>Email<input class="f" id="lgE" type="email" autocomplete="email" required></label><label>Password<input class="f" id="lgP" type="password" autocomplete="current-password" minlength="6" required></label>
     <div class="btns"><button class="btn go" type="submit" data-a="in">Log in</button><button class="btn" type="submit" data-a="up">Create account</button></div><p class="err" id="lgM" role="status"></p></form></div>
-    <div class="mecard"><h3>What you get</h3><div class="rows" style="margin-top:8px"><div><span>Vote on attendance for every round</span><span></span></div><div><span>Your position and the gap to the car ahead</span><span></span></div><div><span>Your teammate battle</span><span></span></div><div><span>Your next three races</span><span></span></div></div><p class="msg" style="margin-top:12px">Forgot your password? Ask an admin to reset it.</p></div></div>`;return;}
+    <div class="mecard"><h3>What you get</h3><div class="rows" style="margin-top:8px"><div><span>Vote on attendance for every round</span><span></span></div><div><span>Your position and the gap to the car ahead</span><span></span></div><div><span>Your overall, and why it went up or down</span><span></span></div><div><span>Your teammate battle</span><span></span></div><div><span>Your next three races</span><span></span></div></div><p class="msg" style="margin-top:12px">Forgot your password? Ask an admin to reset it.</p></div></div>`;return;}
   const m=mine();
   if(!m){const free=ROSTER.filter(d=>!claimedBy(d));
     box.innerHTML=`<div class="mecard"><h3>Who are you?</h3><p class="msg" style="margin:6px 0 12px">Pick your driver. An admin checks every request before your profile unlocks. Each driver can only be linked to one account.</p><div class="btns"><label for="pick" class="msg" style="align-self:center">Driver</label><select id="pick">${free.map(d=>`<option>${esc(d)}</option>`).join("")}</select><button class="btn go" id="claim">Send request</button></div><p class="err" id="clM" role="status"></p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div>`;return;}
@@ -671,7 +738,8 @@ const renderMe=()=>{const box=$("meBox");
       <div><span>Rounds you've confirmed</span><span>${att}</span></div>
     </div></div>
     <div class="mecard"><h3>Your next races</h3><div class="rows" style="margin-top:8px">${nextRs.map(([r,n])=>{const v=(m.votes||{})[r];return `<div><span>R${r} ${esc(n)} · ${esc(DATES[r]||"")}</span><span>${v==="in"?"Racing":v==="out"?"Out":`<button class="btn" data-open="${r}" style="min-height:36px">Vote</button>`}</span></div>`}).join("")}</div>
-    <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div></div>`;};
+    <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div></div>
+    <div class="mecard" style="margin-top:16px"><h3>Your overall</h3>${ovProfile(d)}</div>`;};
 $("meBox").addEventListener("click",async e=>{
   if(e.target.id==="claim"){const d=$("pick").value;if(!ROSTER.includes(d)||claimedBy(d))return;e.target.disabled=true;
     const {error}=await sb.from("members").insert({user_id:myId,driver:d});
@@ -860,7 +928,7 @@ const openCase=async id=>{const i=incidents.find(x=>x.id===id);if(!i||!isSteward
    <div id="caseV">${i.video_path?'<p class="msg">Loading video…</p>':""}</div>${i.video_link?`<p style="margin:0;overflow-wrap:anywhere"><a href="${esc(i.video_link)}" target="_blank" rel="noopener noreferrer">Open the clip link</a> <span class="msg">${esc(i.video_link)}</span></p>`:""}${!i.video_path&&!i.video_link?'<p class="msg">No video attached.</p>':""}
    ${i.status==="open"?`<form class="form" id="ruleForm" style="max-width:none"><h3>Your decision</h3>
      <div class="seg wrapseg" role="group" aria-label="Decision">${[["penalty","Penalty"],["warning","Warning"],["no_action","No action"],["private","Private reply"]].map(([v,l])=>`<label><input type="radio" name="outcome" value="${v}"${v===(i.kind==="query"?"private":"penalty")?" checked":""}><span>${l}</span></label>`).join("")}</div>
-     <label id="cSev">Severity<select id="cSevS"><option value="">Not set</option>${opts(SEV.map(s=>[s,s]),"")}</select></label>
+     <label id="cSev">Severity<select id="cSevS"><option value="">Not set</option>${opts(SEV.map(s=>[s,s]),"")}</select><span>Severity sets how much overall the penalised driver loses: ${SEV.map(k=>k+" "+OVR.sev[k].toFixed(1)).join(", ")}. Not set counts as ${OVR.unset.toFixed(1)}. A warning always costs ${OVR.warn.toFixed(1)}.</span></label>
      <div id="cPen"><div id="cPens">${penRow(i,first)}</div><button class="btn sm" type="button" id="addPen">Add another driver</button><p class="msg" id="cEff" role="status" style="margin-top:10px"></p></div>
      <label id="cWarn">Driver warned<select id="cWarnD">${opts(ROSTER.map(d=>[d,d]),first||"")}</select></label>
      <label><span id="cWhyL"></span><textarea class="f" id="cWhy" maxlength="2000" required></textarea></label>
