@@ -290,7 +290,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Lobby settings</h3><p>AI difficulty is set to 70. That is the minimum pace every driver is expected to match.</p></div>
     <div class="rule"><h3>Disconnections and AI</h3><p>If the AI drives your car for most of the race, you are classified DNF with no points, and the drivers behind you move up. There is no penalty unless it was done on purpose.</p></div>
     <div class="rule"><h3>Finishing the race</h3><p>You must take the chequered flag to score. If you crash or retire and do not cross the line, you are classified DNF with no points, even if the game gives you a finishing position. The only exception is a disconnection (see above).</p></div>
-    <div class="rule"><h3>Incidents and penalties</h3><p>Report incidents on the <a href="#fia">FIA page</a> with the drivers involved and a video. A steward reviews each report, and any penalty is published on the home page.</p></div>
+    <div class="rule"><h3>Incidents and penalties</h3><p>Report incidents on the <a href="#fia">FIA page</a> with the drivers involved and a video. A steward reviews each report, and any penalty is published on the home page. Time penalties, points deductions and disqualifications update the results and both championships as soon as they are published.</p></div>
     <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
     <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
   </div>
@@ -360,11 +360,16 @@ const HISTORY=[
 ];
 /* Results from Round 9 on. One entry per session:
    {round:9,type:"race",order:[["Ian","Ferrari"],["Micha","Mercedes"],...],fl:"Ian"}
-   {round:12,type:"sprint",order:[...]} */
+   {round:12,type:"sprint",order:[...]}
+   Enter every session AS IT FINISHED ON THE ROAD. Never move a driver for a stewards' penalty:
+   the site applies published decisions by itself (see "stewards' penalties" below).
+   time = seconds behind the leader for every finisher (leader 0), or "1L" for one lap down.
+   Without time, a time penalty can't be applied and the site says so. */
 const RESULTS=[
   {round:9,type:"race",order:[["Silverbread","Racing Bulls"],["Mase","Mercedes"],["Konable","Aston Martin"],["Micha","Mercedes"],["Djaycee","Red Bull"],["Deezy","Red Bull"],["Djeypix","Aston Martin"],["Izzy","Alpine"],["Sorandom","Williams"],["César","Haas"],["Araújo","Alpine"],["Ian","Ferrari"]],fl:"Deezy",dnf:["César","Araújo","Ian"],note:"César was disconnected and his car was driven by the AI for most of the race, so he is classified DNF with no points (no penalty). Sorandom stood in for Williams. Mase scored a podium on his debut."},
   {round:10,type:"race",order:[["Micha","Mercedes"],["Mase","Mercedes"],["Deezy","Red Bull"],["Konable","Aston Martin"],["Silverbread","Racing Bulls"],["Araújo","Alpine"],["Djaycee","Red Bull"],["João","Haas"],["Edward","McLaren"],["Djeypix","Aston Martin"],["Izzy","Alpine"],["Hillarius","Racing Bulls"],["Nikkos","Cadillac"],["César","Haas"]],fl:"César",note:"Silverbread took pole (1:33.701) but finished fifth. Micha won from sixth on the grid to lead a Mercedes one-two. César set the fastest lap (1:36.369) but finished outside the top 10, so no bonus point. João scored his first points. Ian did not take part."},
-  {round:11,type:"race",order:[["Silverbread","Racing Bulls"],["Deezy","Red Bull"],["Micha","Mercedes"],["César","Haas"],["Djaycee","Red Bull"],["Edward","McLaren"],["Djeypix","Aston Martin"],["Hillarius","Racing Bulls"],["Araújo","Alpine"],["Konable","Aston Martin"],["Young Aaron","Ferrari"],["Mase","Mercedes"],["Romero","Cadillac"],["Ian","Ferrari"]],fl:"César",dnf:["Araújo","Konable","Young Aaron","Mase","Romero","Ian"],note:"Result after the stewards' decision: César finished first on the road but received a 23-second time penalty for an avoidable collision with Mase, and drops to fourth. Silverbread wins from 14th on the grid. César keeps the point for fastest lap (1:28.781). Araújo (in-game P6) and Konable (in-game P10) crashed on lap 28 and did not take the chequered flag, so both are classified DNF by admin decision. Young Aaron is also a DNF, corrected from the game's classification. Eight drivers finished, so no points were awarded for 9th and 10th."}
+  {round:11,type:"race",order:[["César",HA],["Silverbread",VC],["Deezy",RBR],["Micha",M],["Djaycee",RBR],["Edward",MC],["Djeypix",AM],["Hillarius",VC],["Araújo",AL],["Konable",AM],["Young Aaron",F],["Mase",M],["Romero",CA],["Ian",F]],fl:"César",dnf:["Araújo","Konable","Young Aaron","Mase","Romero","Ian"],
+   time:{"César":0,"Silverbread":6.311,"Deezy":6.667,"Micha":10.974,"Djaycee":25.168,"Edward":35.649,"Djeypix":55.229,"Hillarius":"1L"},note:"César set the fastest lap (1:28.781). Silverbread started 14th. Araújo (in-game P6) and Konable (in-game P10) crashed on lap 28 and did not take the chequered flag, so both are classified DNF by admin decision. Eight drivers finished, so no points were awarded for 9th and 10th."}
 ];
 const RACE=[25,18,15,12,10,8,6,4,2,1], SPRINT=[8,7,6,5,4,3,2,1];
 /* [type, headline, story, date]. The site sorts all news by date, newest first. */
@@ -376,6 +381,10 @@ const NEWS=[
   ["Race report · Round 8","Silverbread takes Imola","Silverbread won the Imola sprint weekend from six places back and set the fastest lap of the race, a 1:18.625. Racing Bulls scored 42 points in one weekend, their best haul of the season.","2026-11-17T10:00Z"],
   ["Season break","Halfway, and eight points apart","Eight rounds down, eight to go. Ian leads Micha by 8 points, and Ferrari lead Mercedes by 10 in the constructors'. Round 9 in Japan starts the second half.","2026-11-17T09:00Z"]
 ];
+/* Last known decisions: used only when the database can't be reached. Keep in step with published rulings. */
+const SAVED_RULINGS=[{id:4,round:11,session:"Race",outcome:"penalty",penalties:[{driver:"César",type:"time",amount:23,round:11,text:"23-second time penalty"}]}];
+/* Rulings whose news has been written or corrected by hand: no automatic story or "written before" note. */
+const WRITTEN_UP=[4];
 /* ===== END DATA ===== */
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -388,16 +397,46 @@ Object.entries(LEFT).forEach(([d,t])=>curTeam[d]=curTeam[d]||t);
 const sessPts=s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dnf=s.dnf||[],o={};
   s.order.forEach(([d,t],i)=>{if(dnf.includes(d)){o[d]=[0,t];return;}let p=tbl[i]||0;if(s.type!=="sprint"&&s.fl===d&&i<10)p++;o[d]=[p,t];});return o;};
 
-/* compute standings */
-const drv={...BASE_DRV},con={...BASE_CON},wins={},last={};
-Object.keys(curTeam).forEach(d=>{if(!(d in drv))drv[d]=0});
-RESULTS.forEach(s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dn=s.dnf||[];s.order.forEach(([d,t],i)=>{if(dn.includes(d))return;let p=tbl[i]||0;if(s.type!=="sprint"&&s.fl===d&&i<10)p++;drv[d]=(drv[d]||0)+p;con[t]=(con[t]||0)+p;});
-  if(s.type!=="sprint"&&s.order[0])wins[s.round]=s.order[0][0];last[s.round]=s;});
+/* ===== stewards' penalties: results = order on the road + published decisions ===== */
+const pensOf=x=>(Array.isArray(x.penalties)?x.penalties:[]).filter(p=>p&&p.driver&&p.text);
+const isPen=x=>x.outcome==="penalty";
+const hits=(x,p,s)=>(p.type==="time"||p.type==="dsq")&&+p.round===s.round&&(s.type==="sprint")===(x.session==="Sprint"&&+x.round===+p.round);
+const gapOf=v=>typeof v==="number"?[0,v]:/^\d+L$/.test(v||"")?[parseInt(v),null]:null;
+const adjust=(s,ps)=>{const dnf=s.dnf||[],inRace=d=>s.order.some(o=>o[0]===d),dsq=[...new Set(ps.filter(p=>p.type==="dsq"&&inRace(p.driver)).map(p=>p.driver))],pen={},pending=[];
+  let fin=s.order.filter(([d])=>!dnf.includes(d)&&!dsq.includes(d));
+  ps.forEach(p=>{if(p.type==="time"&&+p.amount>0&&fin.some(o=>o[0]===p.driver))pen[p.driver]=(pen[p.driver]||0)+ +p.amount;});
+  const g=Object.fromEntries(fin.map(([d])=>[d,gapOf((s.time||{})[d])])),known=fin.every(([d])=>g[d]);
+  Object.keys(pen).forEach(d=>{const i=fin.findIndex(o=>o[0]===d);if(i===fin.length-1)return;
+    if(!known||(g[d][1]==null&&fin.slice(i+1).some(([e])=>g[e][0]===g[d][0])))pending.push(d);});
+  if(known){const ix=new Map(fin.map((o,i)=>[o[0],i])),T=d=>g[d][1]+(pending.includes(d)?0:pen[d]||0);
+    fin=[...fin].sort(([a],[b])=>g[a][0]-g[b][0]||(g[a][1]!=null&&g[b][1]!=null?T(a)-T(b):0)||ix.get(a)-ix.get(b));}
+  return {...s,order:[...fin,...s.order.filter(([d])=>dnf.includes(d)&&!dsq.includes(d)),...s.order.filter(([d])=>dsq.includes(d))],dnf:[...new Set([...dnf,...dsq])],dsq,pen,pending};};
+const calc=list=>{const ps=list.filter(isPen).flatMap(x=>pensOf(x).map(p=>[x,p])),drv={...BASE_DRV},con={...BASE_CON},wins={};
+  Object.keys(curTeam).forEach(d=>{if(!(d in drv))drv[d]=0});
+  const sess=RESULTS.map(s=>adjust(s,ps.filter(([x,p])=>hits(x,p,s)).map(a=>a[1])));
+  sess.forEach(s=>{Object.entries(sessPts(s)).forEach(([d,[p,t]])=>{drv[d]=(drv[d]||0)+p;con[t]=(con[t]||0)+p;});
+    if(s.type!=="sprint"&&s.order[0])wins[s.round]=s.order[0][0];});
+  ps.forEach(([,p])=>{if(p.type==="points"&&+p.amount>0&&done.has(+p.round)&&p.driver in drv)drv[p.driver]-=+p.amount;});
+  return {drv,con,wins,sess};};
+/* what one penalty did: this ruling list with it, compared with the list without it */
+const effect=(x,p,list)=>{if(!isPen(x))return null;if(!done.has(+p.round))return {k:"later"};
+  if(p.type==="points"){const c=calc(list).drv[p.driver];return {k:"points",to:c,from:c+ +p.amount};}
+  if(p.type!=="time"&&p.type!=="dsq")return {k:"manual"};
+  const A=calc(list),i=RESULTS.findIndex(s=>hits(x,p,s));if(i<0)return {k:"pending"};
+  const b=A.sess[i],a=calc(list.map(y=>y===x?{...x,penalties:pensOf(x).filter(q=>q!==p)}:y)).sess[i],d=p.driver,pos=s=>s.order.findIndex(o=>o[0]===d)+1;
+  if(!pos(b))return {k:"manual"};if(b.pending.includes(d))return {k:"pending"};
+  const pa=(sessPts(a)[d]||[0])[0],pb=(sessPts(b)[d]||[0])[0],out=p.type==="dsq",nf=(a.dnf||[]).includes(d);
+  return {k:!nf&&(out||pos(a)!==pos(b)||pa!==pb)?"moved":"same",nf,out,from:pos(a),to:pos(b),pa,pb,win:a.order[0][0]!==b.order[0][0]?b.order[0][0]:"",sprint:b.type==="sprint"};};
+const effText=e=>!e||e.k==="later"?"":e.k==="moved"?(e.out?`Disqualified from P${e.from}, ${e.pa} → 0 points`:`P${e.from} → P${e.to}, ${e.pa} → ${e.pb} points`)+(e.win?`. ${e.win} wins`:""):e.k==="same"?(e.nf?"Did not finish, so the result doesn't change":"No change to the result"):e.k==="points"?`${e.from} → ${e.to} championship points`:e.k==="pending"?"Results not updated yet: this race's times are missing":"No automatic change to the results";
 const done=new Set([1,2,3,4,5,6,7,8,...RESULTS.map(r=>r.round)]);
 const lastRound=Math.max(...done);
 const tieKey=d=>{const i=BASE_ORDER.indexOf(d);return i<0?99:i};
-const dList=Object.keys(drv).sort((a,b)=>drv[b]-drv[a]||tieKey(a)-tieKey(b)||a.localeCompare(b));
-const cList=Object.keys(con).sort((a,b)=>con[b]-con[a]||a.localeCompare(b));
+let active=SAVED_RULINGS;try{const c=JSON.parse(localStorage.getItem("naf1-rulings"));if(Array.isArray(c))active=c;}catch(e){}
+let drv,con,wins,SESS,dList,cList;
+const recalc=()=>{({drv,con,wins,sess:SESS}=calc(active));
+  dList=Object.keys(drv).sort((a,b)=>drv[b]-drv[a]||tieKey(a)-tieKey(b)||a.localeCompare(b));
+  cList=Object.keys(con).sort((a,b)=>con[b]-con[a]||a.localeCompare(b));};
+recalc();
 const nextR=CAL.find(c=>!done.has(c[0]));
 const left=CAL.filter(c=>!done.has(c[0]));
 const maxLeft=left.reduce((s,c)=>s+26+(c[3]?8:0),0);
@@ -409,29 +448,29 @@ if(nextR){const nb=$("nextBox");nb.classList.add("go");nb.setAttribute("role","b
 $("stdNote").textContent=`Official after Round ${lastRound}, ${lastName}.`;
 
 /* stats */
-const [d1,d2]=dList,[c1,c2]=cList;
+const renderStats=()=>{const [d1,d2]=dList,[c1,c2]=cList;
 $("stats").innerHTML=[
   [drv[d1]+" pts",`${d1} leads the drivers`],
   ["+"+(drv[d1]-drv[d2]),`Gap to ${d2}`],
   ["+"+(con[c1]-con[c2]),`${c1} over ${c2}`],
   [maxLeft+" pts","Still available per driver"]
-].map(([a,b])=>`<div class="stat"><span class="disp">${esc(a)}</span><small>${esc(b)}</small></div>`).join("");
+].map(([a,b])=>`<div class="stat"><span class="disp">${esc(a)}</span><small>${esc(b)}</small></div>`).join("");};renderStats();
 $("trackNote").textContent=`Top ten after Round ${lastRound}. Max ${maxLeft} points left per driver.`;
 
 /* ===== title-fight replay: the top ten race through the season, round by round ===== */
 const s=$("trk"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const TOP=dList.slice(0,10),P=d=>TOP.indexOf(d);
-const SNAP=[];{const cum={};TOP.forEach(d=>cum[d]=0);
+let TOP,SNAP,LAST,HI;const P=d=>TOP.indexOf(d);
+const makeSnaps=()=>{TOP=dList.slice(0,10);SNAP=[];const cum={};TOP.forEach(d=>cum[d]=0);
   SNAP.push({k:"Season 8",t:"Lights out",grid:1,pts:{...cum}});
   TOP.forEach(d=>cum[d]=AFTER_R4[d]||0);
   const l4=[...TOP].sort((a,b)=>cum[b]-cum[a])[0];
   SNAP.push({pill:"R1–4",k:"Rounds 1–4",t:`${l4} leads`,pts:{...cum}});
-  for(let r=5;r<=lastRound;r++){[...HISTORY,...RESULTS].filter(x=>x.round===r).forEach(x=>{const sp=sessPts(x);TOP.forEach(d=>{if(sp[d])cum[d]+=sp[d][0]})});
+  for(let r=5;r<=lastRound;r++){[...HISTORY,...SESS].filter(x=>x.round===r).forEach(x=>{const sp=sessPts(x);TOP.forEach(d=>{if(sp[d])cum[d]+=sp[d][0]})});
     const w=wins[r]||KNOWN_WINNERS[r];SNAP.push({pill:"R"+r,k:`Round ${r} · ${CAL[r-1][1]}`,t:w?`${w} wins`:"Race day",pts:{...cum}});}
   const fin={};TOP.forEach(d=>fin[d]=drv[d]);SNAP[SNAP.length-1].pts=fin;
-  SNAP.push({k:`Standings after Round ${lastRound}`,t:`${TOP[0]} leads by ${drv[TOP[0]]-drv[TOP[1]]}`,zoom:1,pts:fin,pillOf:SNAP.length-1});}
-const LAST=SNAP.length-1;
-const HI=Math.max(...SNAP.flatMap(x=>Object.values(x.pts)),10);
+  SNAP.push({k:`Standings after Round ${lastRound}`,t:`${TOP[0]} leads by ${drv[TOP[0]]-drv[TOP[1]]}`,zoom:1,pts:fin,pillOf:SNAP.length-1});
+  LAST=SNAP.length-1;HI=Math.max(...SNAP.flatMap(x=>Object.values(x.pts)),10);};
+makeSnaps();
 const clamp=v=>v<0?0:v>1?1:v,mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,smooth=t=>t*t*(3-2*t);
 let W=0,H=0,y0=0,narrow=false,el=null,cur=null,anim=null,target=RM?LAST:0,scroll=0,spd=0,lastT=0,playing=false,token=0,started=false,tickKey="";
@@ -538,11 +577,19 @@ requestAnimationFrame(render);
 if(!RM)new IntersectionObserver((es,io)=>{if(es.some(x=>x.isIntersecting)&&!started){io.disconnect();setTimeout(()=>{if(!started)play();},350);}},{threshold:.4}).observe($("fig"));
 
 /* tables */
+const renderStd=()=>{const d1=dList[0],c1=cList[0];
 $("drv").innerHTML=`<thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Team</th><th class="n">Pts</th><th class="n">Gap</th></tr></thead><tbody>`+
  dList.map((d,i)=>{const t=curTeam[d],gone=d in LEFT;const tag=gone?'<span class="tag">Left</span>':RESERVES.includes(d)?'<span class="tag">Reserve</span>':NEW.includes(d)?'<span class="tag new">New</span>':'';
   return `<tr class="${i===0?"p1":""} ${gone?"out":""}"><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)}${tag}</td><td class="hide-s">${esc(t)}</td><td class="n pts">${drv[d]}</td><td class="n">${i?"−"+(drv[d1]-drv[d]):"Leader"}</td></tr>`}).join("")+`</tbody>`;
 $("con").innerHTML=`<thead><tr><th>Pos</th><th>Team</th><th class="n">Pts</th><th class="n">Gap</th></tr></thead><tbody>`+
  cList.map((t,i)=>`<tr class="${i===0?"p1":""}"><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</td><td class="n pts">${con[t]}</td><td class="n">${i?"−"+(con[c1]-con[t]):"Leader"}</td></tr>`).join("")+`</tbody>`;
+$("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li><span>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</span><span>${drv[d]} pts</span></li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");};
+renderStd();
+/* a decision was published, changed or withdrawn: redo every number on the site */
+const syncRulings=()=>{const slim=rulings.filter(isPen).map(x=>({id:x.id,round:x.round,session:x.session,outcome:x.outcome,penalties:pensOf(x)})).sort((a,b)=>a.id-b.id);
+  try{localStorage.setItem("naf1-rulings",JSON.stringify(slim));}catch(e){}
+  const was=JSON.stringify([drv,con,SESS]);active=slim;recalc();if(JSON.stringify([drv,con,SESS])===was)return;
+  stop();makeSnaps();target=LAST;setCap(LAST);build();renderStats();renderStd();};
 
 /* shared state from the database */
 const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
@@ -555,17 +602,17 @@ const vote=(d,r)=>{const m=claimedBy(d);return m&&m.status==="approved"&&m.votes
 const renderCal=()=>{$("cal").innerHTML=CAL.map(([r,n,c,sp])=>{const isDone=done.has(r),isNext=nextR&&r===nextR[0];const w=wins[r]||KNOWN_WINNERS[r];
   const info=isDone?(w?`Winner: ${esc(w)}`:"Completed"):esc(DATES[r]||"Date TBA");
   const ins=isDone?0:ROSTER.filter(d=>vote(d,r)==="in").length;
-  const extra=isDone?`<span class="rsvp">${[...HISTORY,...RESULTS].some(x=>x.round===r)||HIGHLIGHTS[r]?"See results":"Results to be added"}</span>`:`<span class="rsvp">${ins?ins+" confirmed · ":""}Tap to vote</span>`;
+  const extra=isDone?`<span class="rsvp">${[...HISTORY,...SESS].some(x=>x.round===r)||HIGHLIGHTS[r]?"See results":"Results to be added"}</span>`:`<span class="rsvp">${ins?ins+" confirmed · ":""}Tap to vote</span>`;
   return (r===9?`<div class="brk">Season break · halfway</div>`:"")+`<button class="rnd ${isDone?"done":""} ${isNext?"nextup":""}" data-r="${r}"><span class="r">R${r}</span><b>${esc(n)}${sp?'<span class="tag sp">Sprint</span>':''}</b><small>${esc(c)} · ${info}</small>${extra}</button>`}).join("");};
 renderCal();
 
 /* round dialog */
 const dlg=$("dlg");let openR=null;
-const resTable=s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dnf=s.dnf||[];return `<div><h3 style="margin-bottom:6px">${s.type==="sprint"?"Sprint":"Race"}</h3><div class="scroll"><table><thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Team</th><th class="n">Pts</th></tr></thead><tbody>${s.order.map(([d,t],i)=>{const out=dnf.includes(d);let p=out?0:(tbl[i]||0);const fl=s.type!=="sprint"&&s.fl===d;if(fl&&!out&&i<10)p++;return `<tr${out?' class="out"':''}><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)}${fl?'<span class="tag sp">Fastest lap</span>':''}${out?'<span class="tag">DNF</span>':''}</td><td class="hide-s">${esc(t)}</td><td class="n pts">${p}</td></tr>`}).join("")}</tbody></table></div>${s.note?`<p class="note">${esc(s.note)}</p>`:""}</div>`};
+const resTable=s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dnf=s.dnf||[];return `<div><h3 style="margin-bottom:6px">${s.type==="sprint"?"Sprint":"Race"}</h3><div class="scroll"><table><thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Team</th><th class="n">Pts</th></tr></thead><tbody>${s.order.map(([d,t],i)=>{const out=dnf.includes(d);let p=out?0:(tbl[i]||0);const fl=s.type!=="sprint"&&s.fl===d;if(fl&&!out&&i<10)p++;return `<tr${out?' class="out"':''}><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)}${fl?'<span class="tag sp">Fastest lap</span>':''}${out?`<span class="tag">${(s.dsq||[]).includes(d)?"DSQ":"DNF"}</span>`:''}${s.pen&&s.pen[d]?`<span class="tag new">+${s.pen[d]}s</span>`:''}</td><td class="hide-s">${esc(t)}</td><td class="n pts">${p}</td></tr>`}).join("")}</tbody></table></div>${s.pen?active.flatMap(x=>pensOf(x).filter(p=>isPen(x)&&hits(x,p,s)).map(p=>`<p class="note"><b style="color:var(--gold)">Stewards' decision:</b> ${esc(p.driver)}, ${esc(p.text)}. ${esc(effText(effect(x,p,active)))}. <a href="#fia" data-close>Read it</a></p>`)).join(""):""}${s.note?`<p class="note">${esc(s.note)}</p>`:""}</div>`};
 const renderDlg=()=>{if(openR==null)return;const [r,n,c,sp]=CAL.find(x=>x[0]===openR);
   $("dlgK").textContent=`Round ${r} · ${c}${sp?" · Sprint weekend":""}`;$("dlgT").textContent=n;
   let h="";
-  if(done.has(r)){const ss=[...HISTORY,...RESULTS].filter(x=>x.round===r),hl=HIGHLIGHTS[r];
+  if(done.has(r)){const ss=[...HISTORY,...SESS].filter(x=>x.round===r),hl=HIGHLIGHTS[r];
     if(ss.length)h+=ss.map(resTable).join("");
     else if(hl){h+=`<div class="hl">${[["Winner",hl.winner],["Fastest lap",hl.fl],["Biggest gain",hl.gain]].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>${hl.note?`<p class="msg">${esc(hl.note)}</p>`:""}<p class="msg">The full classification for this round hasn't been added yet.</p>`;}
     else h+=`<p class="msg">Results for this round haven't been added yet.</p>`;
@@ -594,7 +641,7 @@ let saving=false;
 const setVote=async(r,v)=>{const m=mine();if(!m||saving)return;saving=true;const votes={...(m.votes||{})};votes[r]=v;
   try{const {error}=await sb.from("votes").upsert({user_id:myId,round:r,status:v,updated_at:new Date().toISOString()},{onConflict:"user_id,round"});if(error)throw error;m.votes=votes;}catch(err){alert0("Couldn't save your vote. Try again.");}
   saving=false;renderAll();};
-$("dlgB").addEventListener("click",e=>{if(e.target.id==="toLogin"){dlg.close();return;}const b=e.target.closest("button[data-v]");if(b&&openR)setVote(openR,b.dataset.v);});
+$("dlgB").addEventListener("click",e=>{if(e.target.id==="toLogin"||e.target.dataset.close!=null){dlg.close();return;}const b=e.target.closest("button[data-v]");if(b&&openR)setVote(openR,b.dataset.v);});
 const alert0=t=>{const p=document.createElement("p");p.className="msg";p.style.color="#ff8a85";p.textContent=t;$("dlgB").prepend(p);};
 
 /* my driver */
@@ -681,7 +728,7 @@ const renderAdmin=()=>{const box=$("adminBox");
      ${dbNews.map(n=>`<div class="arow"><div class="who"><b>${esc(n.title)}</b><small>${esc(n.kind)} · ${esc(fmtT(n.created_at))}</small></div>${b("delnews",n.id,"Delete","bad")}</div>`).join("")||'<p class="msg" style="margin-top:8px">Nothing posted from here yet.</p>'}</div>
    </div>
    ${blk.length?`<div class="mecard"><h3>Blocked <small>${blk.length}</small></h3>${blk.map(m=>`<div class="arow">${who(m)}${b("unblock",m.id,"Unblock")}</div>`).join("")}</div>`:""}
-   <p class="msg">Results, the grid, dates and rules are updated by Claude. Send the details in the chat.</p>
+   <p class="msg">Race results, the grid, dates and rules are updated by Claude: send the details in the chat, with the time column visible in the race screenshot. Stewards' penalties update the results by themselves.</p>
   </div>`;};
 $("adminBox").addEventListener("click",async e=>{
   if(e.target.id==="copyAtt"){const t=attText(nextR[0]);try{await navigator.clipboard.writeText(t);$("copyMsg").textContent="Copied. Paste it in Announcements.";}catch(err){$("copyMsg").textContent="Copy blocked by the browser. Select the text above and copy it.";}return;}
@@ -706,18 +753,19 @@ $("adminBox").addEventListener("submit",async e=>{e.preventDefault();if(e.target
 const VID_MAX=50*1024*1024,VID_TOTAL=1024*1024*1024,BUCKET="incident-videos";
 const SEV=["Minor","Moderate","Serious","Severe"];
 const PTYPES={grid:{n:"Grid drop",amt:"Places",t:a=>`${a}-place grid drop`},time:{n:"Time penalty",amt:"Seconds",t:a=>`${a}-second time penalty`},points:{n:"Points deduction",amt:"Points",t:a=>`${a}-point deduction`},
-  back:{n:"Start from the back",t:()=>"Starts from the back of the grid"},quali:{n:"Qualifying ban",t:()=>"Banned from qualifying"},race:{n:"Race ban",t:()=>"Race ban"},other:{n:"Other (write it)"}};
+  dsq:{n:"Disqualified from the race",t:()=>"Disqualified"},back:{n:"Start from the back",t:()=>"Starts from the back of the grid"},quali:{n:"Qualifying ban",t:()=>"Banned from qualifying"},race:{n:"Race ban",t:()=>"Race ban"},other:{n:"Other (write it)"}};
 const rName=r=>{const c=CAL.find(x=>x[0]===r);return c?`R${r} ${c[1]}`:`R${r}`;};
 const opts=(a,sel)=>a.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(sel)?" selected":""}>${esc(l)}</option>`).join("");
 const mb=b=>(b/1048576).toFixed(b<10485760?1:0)+" MB";
-const pensOf=x=>(Array.isArray(x.penalties)?x.penalties:[]).filter(p=>p&&p.driver&&p.text);
+const effOf=(x,p)=>{const y=active.find(a=>a.id===x.id);if(!y)return null;const q=y.penalties[pensOf(x).indexOf(p)];return q?effect(y,q,active):null;};
+const effLine=(x,p)=>{const t=effText(effOf(x,p));return t?`<p class="applies">${esc(t)}</p>`:"";};
 const upcoming=()=>rulings.flatMap(x=>x.outcome==="penalty"?pensOf(x).filter(p=>nextR&&+p.round>=nextR[0]).map(p=>({...p,x})):[]).sort((a,b)=>a.round-b.round);
 const openCases=()=>incidents.filter(i=>i.status==="open");
 const dotOf=d=>`<span class="dot" style="background:${TEAMS[curTeam[d]]||"#555"}"></span>`;
 const OUT={penalty:["Penalty","new"],warning:["Warning","sp"],no_action:["No further action",""]};
 const metaOf=x=>[rName(x.round),x.session,x.lap?"Lap "+x.lap:"",(x.drivers||[]).join(", ")].filter(Boolean).join(" · ");
 const rulingCard=x=>{const o=OUT[x.outcome]||["Decision",""];return `<article class="story ruling"><div><span class="tag ${o[1]}" style="margin-left:0">${o[0]}</span>${x.severity?`<span class="tag">${esc(x.severity)}</span>`:""}</div>
-  ${pensOf(x).map(p=>`<h3>${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}</h3>${x.outcome==="penalty"&&p.round?`<p class="applies">Applies to ${esc(rName(+p.round))}</p>`:""}`).join("")||`<h3>${esc((x.drivers||[]).join(" / ")||"Incident")}: no penalty</h3>`}
+  ${pensOf(x).map(p=>`<h3>${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}</h3>${x.outcome==="penalty"&&p.round?`<p class="applies">Applies to ${esc(rName(+p.round))}</p>${effLine(x,p)}`:""}`).join("")||`<h3>${esc((x.drivers||[]).join(" / ")||"Incident")}: no penalty</h3>`}
   <p>${esc(x.reason)}</p><p class="msg">${esc(metaOf(x))} · ${esc(fmtT(x.created_at))}</p></article>`;};
 
 /* home: penalties for the coming rounds + decisions from the last 7 days */
@@ -727,7 +775,7 @@ const renderHomeFia=()=>{const up=upcoming(),seen=new Set(up.map(p=>p.x.id)),rec
   box.innerHTML=(n?`<a class="fia-alert" href="#fia"><b>${n} report${n>1?"s":""} waiting for a decision</b><span>Open the steward desk</span></a>`:"")+
    (up.length||rec.length?`<div class="fia-home"><header><h3>FIA decisions</h3><a href="#fia">All decisions</a></header>
    ${up.map(p=>`<div class="pen"><span class="pr">R${esc(p.round)}</span><div><b>${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}</b><small>${+p.round===nextR[0]?"Next race":"Applies to"} · ${esc(CAL[p.round-1]?CAL[p.round-1][1]:"")}. From ${esc(rName(p.x.round))}${p.x.severity?" · "+esc(p.x.severity):""}</small></div></div>`).join("")}
-   ${rec.map(x=>{const ps=pensOf(x);return `<div class="pen"><span class="pr dim">R${esc(x.round)}</span><div><b>${ps.length?ps.map(p=>`${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}`).join("<br>"):esc((x.drivers||[]).join(" / ")||"Incident")+": no further action"}</b><small>${esc(rName(x.round))} · ${esc(x.session)}</small></div></div>`}).join("")}</div>`:"");
+   ${rec.map(x=>{const ps=pensOf(x);return `<div class="pen"><span class="pr dim">R${esc(x.round)}</span><div><b>${ps.length?ps.map(p=>`${dotOf(p.driver)}${esc(p.driver)}: ${esc(p.text)}`).join("<br>"):esc((x.drivers||[]).join(" / ")||"Incident")+": no further action"}</b><small>${esc(rName(x.round))} · ${esc(x.session)}${ps.map(p=>effText(effOf(x,p))).filter(Boolean).map(t=>" · "+esc(t)).join("")}</small></div></div>`}).join("")}</div>`:"");
   const b=$("fiaBdg");b.hidden=!n;b.textContent=n;b.setAttribute("aria-label",n+" reports waiting");document.title=(n?`(${n}) `:"")+"New Age F1";};
 
 /* report form: rebuilt only when the login state changes, so typing and uploads survive refreshes */
@@ -796,6 +844,10 @@ const cdlg=$("caseDlg");let openC=null;
 const penRow=(inc,d)=>`<div class="penrow"><label>Driver<select data-p="driver">${opts(ROSTER.map(x=>[x,x]),d||"")}</select></label><label>Penalty<select data-p="type">${opts(Object.entries(PTYPES).map(([k,v])=>[k,v.n]),"grid")}</select></label>
   <label data-w="amt"><span>Places</span><input class="f" data-p="amt" type="number" inputmode="numeric" min="1" max="999" value="5"></label><label data-w="txt" hidden>Write the penalty<input class="f" data-p="txt" maxlength="120"></label>
   <label>Applies to<select data-p="round">${opts(CAL.filter(c=>c[0]===inc.round||!done.has(c[0])).map(c=>[c[0],`R${c[0]} ${c[1]}`]),nextR?nextR[0]:inc.round)}</select></label><button class="btn sm" type="button" data-rm>Remove</button></div>`;
+const draftPens=()=>[...document.querySelectorAll("#cPens .penrow")].map(r=>{const g=k=>r.querySelector(`[data-p=${k}]`).value,T=PTYPES[g("type")],amt=Math.floor(+g("amt"));return {driver:g("driver"),type:g("type"),amount:T.amt?amt:null,text:T.t?T.t(amt):g("txt").trim()||"Penalty",round:+g("round")};});
+const previewPens=()=>{const box=$("cEff"),i=incidents.find(x=>x.id===openC);if(!box||!i)return;
+  const x={id:"draft",round:i.round,session:i.session,outcome:"penalty",penalties:draftPens()},list=[...active,x];
+  box.innerHTML="<b>When you publish:</b><br>"+x.penalties.map(p=>{if(PTYPES[p.type].amt&&!(p.amount>0))return "";const e=effect(x,p,list);return `${esc(p.driver)}: ${esc(e.k==="later"?`applies to ${rName(p.round)}, results so far don't change`:effText(e))}`;}).filter(Boolean).join("<br>");};
 const syncPen=r=>{const t=PTYPES[r.querySelector("[data-p=type]").value],a=r.querySelector("[data-w=amt]");a.hidden=!t.amt;if(t.amt)a.firstElementChild.textContent=t.amt;r.querySelector("[data-w=txt]").hidden=!!t.t;};
 const syncCase=()=>{const f=$("ruleForm");if(!f)return;const o=f.elements.outcome.value;
   f.querySelector("#cPen").hidden=o!=="penalty";f.querySelector("#cWarn").hidden=o!=="warning";f.querySelector("#cSev").hidden=o==="private";
@@ -809,29 +861,31 @@ const openCase=async id=>{const i=incidents.find(x=>x.id===id);if(!i||!isSteward
    ${i.status==="open"?`<form class="form" id="ruleForm" style="max-width:none"><h3>Your decision</h3>
      <div class="seg wrapseg" role="group" aria-label="Decision">${[["penalty","Penalty"],["warning","Warning"],["no_action","No action"],["private","Private reply"]].map(([v,l])=>`<label><input type="radio" name="outcome" value="${v}"${v===(i.kind==="query"?"private":"penalty")?" checked":""}><span>${l}</span></label>`).join("")}</div>
      <label id="cSev">Severity<select id="cSevS"><option value="">Not set</option>${opts(SEV.map(s=>[s,s]),"")}</select></label>
-     <div id="cPen"><div id="cPens">${penRow(i,first)}</div><button class="btn sm" type="button" id="addPen">Add another driver</button></div>
+     <div id="cPen"><div id="cPens">${penRow(i,first)}</div><button class="btn sm" type="button" id="addPen">Add another driver</button><p class="msg" id="cEff" role="status" style="margin-top:10px"></p></div>
      <label id="cWarn">Driver warned<select id="cWarnD">${opts(ROSTER.map(d=>[d,d]),first||"")}</select></label>
      <label><span id="cWhyL"></span><textarea class="f" id="cWhy" maxlength="2000" required></textarea></label>
      <div class="btns"><button class="btn go" type="submit"></button></div><p class="err" id="cM" role="status"></p></form>`
     :`${x?rulingCard(x):`<div class="mecard"><h3>Private reply</h3><p class="desc">${esc(i.reply||"")}</p></div>`}
      <div class="btns"><button class="btn bad sm" type="button" data-cact="reopen">${x?"Withdraw decision and reopen":"Reopen"}</button>${i.video_path?'<button class="btn bad sm" type="button" data-cact="delvid">Delete video</button>':""}</div><p class="err" id="cM" role="status"></p>`}`;
-  document.querySelectorAll("#cPens .penrow").forEach(syncPen);syncCase();if(!cdlg.open)cdlg.showModal();$("caseB").scrollTop=0;
+  document.querySelectorAll("#cPens .penrow").forEach(syncPen);syncCase();previewPens();if(!cdlg.open)cdlg.showModal();$("caseB").scrollTop=0;
   if(i.video_path){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(i.video_path,7200);if(openC!==id)return;const v=$("caseV");
     v.innerHTML=error||!data?'<p class="msg">The video couldn\'t be loaded. Close this and try again.</p>':`<video controls playsinline preload="metadata" src="${esc(data.signedUrl)}"></video><p class="msg" style="margin-top:6px"><a href="${esc(data.signedUrl)}" target="_blank" rel="noopener">Open video in a new tab</a> if it doesn't play here.</p>`;}};
 $("fiaDesk").addEventListener("click",e=>{const b=e.target.closest("[data-case]");if(b)openCase(+b.dataset.case);});
 $("caseX").addEventListener("click",()=>cdlg.close());
 cdlg.addEventListener("close",()=>{openC=null;$("caseB").innerHTML="";});
-$("caseB").addEventListener("change",e=>{if(e.target.name==="outcome")syncCase();if(e.target.dataset.p==="type")syncPen(e.target.closest(".penrow"));});
+$("caseB").addEventListener("change",e=>{if(e.target.name==="outcome")syncCase();if(e.target.dataset.p==="type"){const r=e.target.closest(".penrow"),i=incidents.find(x=>x.id===openC);syncPen(r);
+    if(i)r.querySelector("[data-p=round]").value=["time","points","dsq"].includes(e.target.value)||!nextR?i.round:nextR[0];}previewPens();});
+$("caseB").addEventListener("input",e=>{if(e.target.dataset.p)previewPens();});
 $("caseB").addEventListener("click",async e=>{const i=incidents.find(x=>x.id===openC);if(!i)return;
-  if(e.target.id==="addPen"){$("cPens").insertAdjacentHTML("beforeend",penRow(i,""));return;}
-  if(e.target.dataset.rm!=null){if(document.querySelectorAll("#cPens .penrow").length>1)e.target.closest(".penrow").remove();return;}
+  if(e.target.id==="addPen"){$("cPens").insertAdjacentHTML("beforeend",penRow(i,""));previewPens();return;}
+  if(e.target.dataset.rm!=null){if(document.querySelectorAll("#cPens .penrow").length>1)e.target.closest(".penrow").remove();previewPens();return;}
   const b=e.target.closest("[data-cact]");if(!b)return;
   if(!b.dataset.armed){const t=b.textContent;b.dataset.armed="1";b.textContent="Sure?";setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.armed;b.textContent=t;}},4000);return;}
   b.disabled=true;let res;
   if(b.dataset.cact==="reopen")res=i.status==="closed"?await sb.from("rulings").delete().eq("incident_id",i.id):await sb.from("incidents").update({status:"open",reply:null}).eq("id",i.id);
   else{res=await sb.storage.from(BUCKET).remove([i.video_path]);if(!res.error)res=await sb.from("incidents").update({video_path:null,video_bytes:null}).eq("id",i.id);}
   if(res.error){b.disabled=false;$("cM").textContent="That didn't work. Try again.";return;}
-  await load().catch(()=>{});renderFia();openCase(i.id);});
+  await load().catch(()=>{});renderAll();openCase(i.id);});
 $("caseB").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id!=="ruleForm")return;const i=incidents.find(x=>x.id===openC),f=e.target,msg=$("cM"),o=f.elements.outcome.value,reason=$("cWhy").value.trim();if(!i)return;
   if(!reason){msg.textContent="Write your conclusion first.";return;}
   let penalties=[];
@@ -842,7 +896,7 @@ $("caseB").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id
   const btn=f.querySelector("button[type=submit]");btn.disabled=true;msg.textContent="Saving…";
   const res=o==="private"?await sb.from("incidents").update({status:"dismissed",reply:reason}).eq("id",i.id):await sb.from("rulings").insert({incident_id:i.id,round:i.round,session:i.session,lap:i.lap,drivers:i.drivers||[],outcome:o,severity:$("cSevS").value||null,penalties,reason});
   if(res.error){btn.disabled=false;msg.textContent=res.error.code==="23505"?"Another steward has already decided this case. Refresh the page.":"Couldn't save. Try again.";return;}
-  await load().catch(()=>{});renderFia();renderMe();cdlg.close();});
+  await load().catch(()=>{});renderAll();cdlg.close();});
 
 /* pages */
 const PAGES=["home","me","standings","calendar","fia","grid","rules","news","admin"];
@@ -861,7 +915,7 @@ const load=async()=>{const [m,v,n,ru]=await Promise.all([sb.from("members").sele
   (v.data||[]).forEach(x=>{const mm=map[x.user_id];if(mm&&(x.status==="in"||x.status==="out"))mm.votes[+x.round]=x.status});
   allMembers=Object.values(map);members=allMembers.filter(x=>x.status!=="blocked");
   dbNews=n.error?[]:(n.data||[]);
-  if(!ru.error)rulings=ru.data||[];
+  if(!ru.error){rulings=ru.data||[];syncRulings();}
   isAdmin=false;contacts={};
   if(!myId){isSteward=false;incidents=[];stewards=[];}
   else{const [st,inc]=await Promise.all([sb.from("stewards").select("user_id"),sb.from("incidents").select("*").order("created_at",{ascending:false}).limit(500)]);
@@ -880,7 +934,6 @@ const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||
 }catch(err){dbState="off";renderAll();}})();
 
 /* grid */
-$("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li><span>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</span><span>${drv[d]} pts</span></li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");
 $("reserves").textContent=RESERVES.join(" and ")+" are on standby to step in when a race driver can't make it.";
 $("moves").textContent="In: Mase (Mercedes), César and João (Haas). Out: "+Object.keys(LEFT).join(" and ")+". Both Williams seats are open; message an admin to apply.";
 
@@ -889,8 +942,15 @@ $("ptRace").innerHTML=RACE.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("
 $("ptSprint").innerHTML=SPRINT.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("");
 
 /* news */
-function renderNews(){const all=[...dbNews.map(x=>[x.kind,x.title,x.body,x.created_at]),...NEWS].sort((a,b)=>new Date(b[3])-new Date(a[3]));
-  $("newsList").innerHTML=all.map(([k,h,b])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(b)}</p></article>`).join("");
+const raceDay=r=>FIRST+(r-9)*7*864e5;
+function renderNews(){const ch=rulings.filter(x=>isPen(x)&&!WRITTEN_UP.includes(x.id)).flatMap(x=>pensOf(x).map(p=>({x,p,e:effOf(x,p)}))).filter(c=>c.e&&(c.e.k==="moved"||c.e.k==="points"));
+  const auto=ch.map(({x,p,e})=>{const R=CAL[p.round-1][1],gap=drv[dList[0]]-drv[dList[1]],sp=e.sprint?" sprint":"";
+    return [`FIA decision · Round ${p.round}`,e.k==="points"?`${p.driver} loses ${p.amount} championship points`:e.out?`${p.driver} disqualified in ${R}${sp}`:e.from===1&&e.win?`${p.driver} loses the ${R}${sp} win`:`${p.driver} penalised in ${R}${sp}`,
+     `${e.k==="points"?`The stewards have deducted ${p.amount} points from ${p.driver}, who goes from ${e.from} to ${e.to} in the championship.`:`The stewards' decision for ${p.driver}: ${p.text.toLowerCase()}. ${e.out?`${p.driver} had finished P${e.from} and loses all ${e.pa} points.`:`${p.driver} goes from P${e.from} to P${e.to} and scores ${e.pb} points instead of ${e.pa}.`}${e.win?` ${e.win} takes the win.`:""}`}\n\nAfter the update, ${dList[0]} leads the championship by ${gap} points. The full decision is on the FIA page.`,x.created_at];});
+  const note=(k,t)=>{const w=new Date(t).getTime(),o=ch.filter(({x,p})=>w<new Date(x.created_at)&&w>=raceDay(p.round));
+    return o.length?`<p class="msg">Written before the stewards' decision on ${esc([...new Set(o.map(c=>`${c.p.driver} (${rName(+c.p.round)})`))].join(", "))}. Results and points have changed since.</p>`:"";};
+  const all=[...auto,...dbNews.map(x=>[x.kind,x.title,x.body,x.created_at]),...NEWS].sort((a,b)=>new Date(b[3])-new Date(a[3]));
+  $("newsList").innerHTML=all.map(([k,h,b,t])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3>${note(k,t)}<p>${esc(b)}</p></article>`).join("");
   const l=$("latest");if(l)l.textContent=all[0][1];}
 renderNews();
 }
