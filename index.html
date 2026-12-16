@@ -309,7 +309,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Disconnections and AI</h3><p>If the AI drives your car for most of the race, you are classified DNF with no points, and the drivers behind you move up. There is no penalty unless it was done on purpose.</p></div>
     <div class="rule"><h3>Finishing the race</h3><p>You must take the chequered flag to score. If you crash or retire and do not cross the line, you are classified DNF with no points, even if the game gives you a finishing position. The only exception is a disconnection (see above).</p></div>
     <div class="rule"><h3>Incidents and penalties</h3><p>Report incidents on the <a href="#fia">FIA page</a> with the drivers involved and a video. A steward reviews each report, and any penalty is published on the home page. Time penalties, points deductions and disqualifications update the results and both championships as soon as they are published.</p></div>
-    <div class="rule"><h3>Driver overall</h3><p>Your overall is your average points per race started, from Round 4 on, plus or minus your clean-driving score. It updates after every race and every stewards' decision.</p><div class="ptab" id="ptOvr"></div><p>Sprint points don't count, and missing a race doesn't change it. Clean finishes count from Round 11, when incident reports opened.</p></div>
+    <div class="rule"><h3>Driver overall</h3><p>Your overall is your average points per race started, from Round 4 on, plus or minus your conduct score for clean driving and turning up. It updates after every race and every stewards' decision.</p><div class="ptab" id="ptOvr"></div><p>Missing a race costs nothing if you vote "out" or tell an admin before it starts. From Round 12, not turning up without notice lowers your overall. Sprint points don't count. Clean finishes count from Round 11, when incident reports opened.</p></div>
     <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
     <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
   </div>
@@ -405,8 +405,10 @@ const SAVED_RULINGS=[{id:4,round:11,session:"Race",outcome:"penalty",penalties:[
 /* Rulings whose news has been written or corrected by hand: no automatic story or "written before" note. */
 const WRITTEN_UP=[4];
 /* Driver overall = average race points per start (from round `from`) + clean-driving score.
-   Only published stewards' decisions count, for the driver at fault. */
-const OVR={from:4,cleanFrom:11,clean:.2,warn:.2,sev:{Minor:.5,Moderate:1,Serious:1.5,Severe:2},unset:1};
+   Only published stewards' decisions count, for the driver at fault.
+   No-shows count from Round 12: add noshow:["Driver"] to the race entry in RESULTS for every full-time driver
+   who missed it without voting "out" or telling an admin first. Never list a driver who gave notice, or a reserve. */
+const OVR={from:4,cleanFrom:11,clean:.2,warn:.2,noshow:.5,sev:{Minor:.5,Moderate:1,Serious:1.5,Severe:2},unset:1};
 /* Drivers who started a race but are missing from its classification above (finished outside the points) */
 const EXTRA_STARTS={4:["Edward","Nikkos","Kcreator"],10:["Young Aaron"]};
 const SAVED_CONDUCT=[{id:4,round:11,outcome:"penalty",severity:"Severe",penalties:[{driver:"César",text:"23-second time penalty"}]}];
@@ -620,6 +622,7 @@ const calcOvr=()=>{OV={};const races=[...HISTORY,...SESS].filter(x=>x.type==="ra
     races.forEach(s=>{const i=s.order.findIndex(o=>o[0]===d),start=i>=0||(EXTRA_STARTS[s.round]||[]).includes(d),out=(s.dnf||[]).includes(d);
       const acts=conduct.filter(x=>+x.round===s.round&&pensOf(x).some(p=>p.driver===d)).map(x=>{const w=x.outcome==="warning",v=w?OVR.warn:OVR.sev[x.severity]??OVR.unset;
         return [w?"Stewards' warning":`Penalty: ${pensOf(x).filter(p=>p.driver===d).map(p=>p.text).join(", ")}${x.severity?" ("+x.severity.toLowerCase()+")":""}`,-v];});
+      if(!start&&(s.noshow||[]).includes(d))acts.push(["Missed the race without notice",-OVR.noshow]);
       const h={r:s.round,n:CAL[s.round-1][1],start,before:now};hist.push(h);
       if(!start&&!acts.length){h.res="Did not race";h.after=now;h.rows=[];return;}
       const pts=start?(sessPts(s)[d]||[0])[0]:0;if(start){tot+=pts;n++;}
@@ -639,7 +642,7 @@ const ovProfile=d=>{const o=OV[d],h=o.hist.at(-1),rk=ovList.indexOf(d)+1,c=lastC
   if(o.v==null)return `<p class="msg">Not rated yet. ${esc(d)} gets an overall after his next race.</p>`;
   return `<div class="ovtop"><div class="big">${show(o.v)}</div><div class="ovsum"><b>${rk?`${rk===1?"Best":"#"+rk} of ${ovList.length} drivers`:"Overall"}</b><span>${c==null?"":c===0?'<span class="flat">No change after the last race</span>':`<span class="${cls(c)}">${sg(c)}</span> after ${esc(h.n)}`}</span></div></div>
    <div class="ovcols"><div><h4>${c==null&&h.start?"First rating":"What changed"} · R${h.r} ${esc(h.n)}</h4><div class="rows why">${h.rows.length?h.rows.map(([t,v])=>`<div><span>${esc(t)}</span><span class="${cls(v)}">${sg(v)}</span></div>`).join(""):"<div><span>Did not race, so nothing changed</span><span>±0.0</span></div>"}${h.before!=null?`<div><span>Overall</span><span>${show(h.before)} → ${show(h.after)}</span></div>`:""}</div>
-    <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean-driving score</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div></div>
+    <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean driving and attendance</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div></div>
     <p class="msg" style="margin-top:10px">${o.n<3?`Only ${o.n} race${o.n===1?"":"s"} so far, so it will move a lot. `:""}${h.rows.some(x=>x[1]<0&&h.start&&x===h.rows[0])?"A result below your average pulls it down. ":""}<a href="#rules" data-ovx>How the overall works</a></p></div>
     <div><h4>Race by race</h4>${o.hist.slice(o.hist.findIndex(x=>x.start)).map(x=>`<div class="ovh"><span>R${x.r} ${esc(x.n)}<small>${esc(x.res)}${x.start&&x.res!=="Outside the points"&&x.res!=="DNF"&&x.res!=="DSQ"?`, ${x.pts} pts`:""}</small></span><span class="bar"><i style="width:${Math.max(0,(x.after||0)/max*100)}%"></i></span><b>${x.after==null?"–":show(x.after)}</b><span class="${x.before==null||x.after==null?"flat":cls(r1(x.after-x.before))}">${x.before==null||x.after==null?"":sg(r1(x.after-x.before))}</span></div>`).join("")}</div></div>`;};
 const ovd=$("ovDlg");let openO=null;
@@ -649,7 +652,7 @@ const renderGrid=()=>{calcOvr();
   $("ovRank").innerHTML=ovList.map((d,i)=>drvBtn(d,ovMove(d)||`${OV[d].n} races`,`<span class="rk">${i+1}</span>`)).join("");renderOvDlg();};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(b){openO=b.dataset.ov;renderOvDlg();ovd.showModal();$("ovB").parentNode.scrollTop=0;}if(e.target.closest("[data-ovx]")||e.target===ovd||e.target.id==="ovX")ovd.close();});
 ovd.addEventListener("close",()=>{openO=null});
-$("ptOvr").innerHTML=[["Clean finish",sg(OVR.clean)],["Warning",sg(-OVR.warn)],...Object.entries(OVR.sev).map(([k,v])=>[k+" penalty",sg(-v)])].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
+$("ptOvr").innerHTML=[["Clean finish",sg(OVR.clean)],["Warning",sg(-OVR.warn)],["No-show without notice",sg(-OVR.noshow)],...Object.entries(OVR.sev).map(([k,v])=>[k+" penalty",sg(-v)])].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
 /* a decision was published, changed or withdrawn: redo every number on the site */
 const syncRulings=()=>{const slim=rulings.filter(isPen).map(x=>({id:x.id,round:x.round,session:x.session,outcome:x.outcome,penalties:pensOf(x)})).sort((a,b)=>a.id-b.id);
   try{localStorage.setItem("naf1-rulings",JSON.stringify(slim));}catch(e){}
