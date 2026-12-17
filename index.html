@@ -233,6 +233,10 @@ input.file{padding:10px 12px;height:auto}
 .ttl{margin:8px 0 0;padding-left:1.2em;color:#cdd1db}.ttl li+li{margin-top:4px}
 .ttcase{display:grid;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.ttcase:last-child{border-bottom:0}.ttcase img,#ttPrev{display:block;max-width:100%;max-height:60vh;border-radius:8px}
 .ttcase .btns{align-items:end}.ttcase label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.ttcase input{max-width:150px}
+.lv{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}.lv small{display:block;color:var(--mute);font-size:13px}.lv .bar i{background:#8b5cf6}.lv>b{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:22px;text-align:right}
+.tboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 28px;margin-top:12px}.tboard h4{margin:0 0 4px;font-size:17px}.tboard .drvbtn .nm small{font-variant-numeric:tabular-nums}
+.lvb{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:20px;min-width:48px;text-align:center;background:#2a1d4d;color:#d9c9ff;border-radius:6px;padding:2px 8px;flex:none}
+.okbox{border-color:#2fbf71;background:#10281b}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -240,7 +244,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#fia">FIA<span class="bdg" id="fiaBdg" hidden></span></a><a href="#grid">Power rankings</a><a href="#rules">Rules</a><a href="#news">News</a><a href="#admin" id="navAdmin" hidden>Admin</a></div></div></nav>
+<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver<span class="bdg" id="meBdg" hidden></span></a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#fia">FIA<span class="bdg" id="fiaBdg" hidden></span></a><a href="#grid">Power rankings</a><a href="#rules">Rules</a><a href="#news">News</a><a href="#admin" id="navAdmin" hidden>Admin</a></div></div></nav>
 
 <header class="hero band page" id="home"><div class="wrap">
   <div class="top">
@@ -250,6 +254,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div class="next" id="nextBox"></div>
   </div>
+  <div id="homeTT" hidden></div>
   <div id="homeFia" hidden></div>
   <div class="track">
     <header><h3>The title fight</h3><p id="trackNote"></p></header>
@@ -271,7 +276,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="sec-head"><h2>My driver</h2><p>Link your account to your driver once. Then mark your attendance, see where you stand and send your time trial laps.</p></div>
   <div class="mtabs" id="meTabs" hidden><button type="button" data-tab="me" aria-pressed="true">My season</button><button type="button" data-tab="tt" aria-pressed="false">Time trials<span class="bdg" id="ttBdg" hidden></span></button></div>
   <div id="meBox"><p class="msg">Connecting to the league database…</p></div>
-  <div id="ttBox" hidden><div id="ttQ" class="mecard" style="margin-bottom:16px" hidden></div><div class="two-a"><div id="ttForm" class="mecard"></div><div id="ttMine" class="mecard"></div></div></div>
+  <div id="ttBox" hidden><div id="ttNews"></div><div id="ttQ" class="mecard" style="margin-bottom:16px" hidden></div><div class="two-a"><div id="ttForm" class="mecard"></div><div id="ttMine" class="mecard"></div></div></div>
 </div></section>
 
 <dialog id="dlg" aria-labelledby="dlgT"><div class="dlg-h"><div><small id="dlgK" style="color:var(--mute)"></small><h2 id="dlgT"></h2></div><button class="x" id="dlgX" aria-label="Close">×</button></div><div class="dlg-b" id="dlgB"></div></dialog>
@@ -303,6 +308,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="sec-head"><h2>Power rankings</h2><p>Every team's line-up with each driver's overall. Tap a driver to see how he got there. <a href="#how-rankings" data-ovx>How it works</a></p></div>
   <div class="teams" id="teams"></div>
   <div class="mecard" style="margin-top:16px"><h3>Overall ranking</h3><div id="ovRank"></div></div>
+  <div class="mecard" style="margin-top:16px"><h3>Fastest by track</h3><p class="msg" style="margin-top:4px">Approved time trial laps, with the AI level each lap matches. <a href="#time-trials">Send yours</a></p><div class="tboard" id="ttBoard"></div></div>
   <div class="rules" style="margin-top:16px">
     <div class="rule"><h3>Reserve drivers</h3><p id="reserves"></p></div>
     <div class="rule"><h3>Driver changes</h3><p id="moves"></p></div>
@@ -676,16 +682,21 @@ const clTag=i=>`<span class="cl c${i}">${CLASSES[i][0]}</span>`;
 const ovBadge=d=>{const o=OV[d];return `<span class="ovb${o&&o.v!=null?" c"+clOf(o.v):""}">${o&&o.v!=null?show(o.v):"–"}</span>`;};
 const ovMove=d=>{const c=lastCh(d);return c==null?(OV[d].v==null?"Not rated yet":OV[d].hist.at(-1)?.start?"First rating":""):c===0?"No change":`<span class="${cls(c)}">${sg(c)}</span> last race`;};
 const drvBtn=(d,sub,lead="")=>`<button class="drvbtn" type="button" data-ov="${esc(d)}" aria-label="${esc(d)}, overall ${OV[d].v==null?"not rated yet":show(OV[d].v)}">${lead}<span class="nm"><b>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</b><small>${sub}</small></span>${ovBadge(d)}</button>`;
+const trackList=k=>ROSTER.map(d=>[d,ttAll(d).find(x=>x.track===k)]).filter(x=>x[1]).sort((a,b)=>a[1].time_ms-b[1].time_ms);
+const ttProfile=d=>{const a=ttAll(d);return `<div><h4>Speed by track</h4>${a.length?TT.tracks.map(k=>{const x=a.find(y=>y.track===k);if(!x)return `<div class="lv"><span>${esc(k)}<small>No lap yet</small></span><span class="bar"></span><b class="flat">–</b></div>`;
+    const l=trackList(k),i=l.findIndex(y=>y[0]===d)+1;return `<div class="lv"><span>${esc(k)}<small>${lapT(x.time_ms)}</small></span><span><span class="bar" style="display:block"><i style="width:${Math.min(100,+x.ai_level/110*100)}%"></i></span><small>${l.length>1?(i===1?"Fastest":"#"+i)+" of "+l.length:"Only lap so far"}</small></span><b>${+x.ai_level}</b></div>`;}).join("")+'<p class="msg" style="margin-top:8px">The big number is the AI level the lap matches.</p>':'<p class="msg">No approved time trial laps yet.</p>'}</div>`;};
 const ovProfile=d=>{const o=OV[d],h=o.hist.at(-1),rk=ovList.indexOf(d)+1,c=lastCh(d),max=Math.max(1,...o.hist.map(x=>x.after||0));
-  if(o.v==null)return `<p class="msg">Not rated yet. ${esc(d)} gets an overall after his next race.</p>`;
+  if(o.v==null)return `<p class="msg">Not rated yet. ${esc(d)} gets an overall after his next race.</p>${ttAll(d).length?ttProfile(d):""}`;
   return `<div class="ovtop"><div class="big">${show(o.v)}</div><div class="ovsum"><span>${clTag(clOf(o.v))}</span><b>${rk?`${rk===1?"Best":"#"+rk} of ${ovList.length} drivers`:"Overall"}</b><span>${c==null?"":c===0?'<span class="flat">No change after the last race</span>':`<span class="${cls(c)}">${sg(c)}</span> after ${esc(h.n)}`}</span>${clOf(o.v)?`<span class="msg">${r1(CLASSES[clOf(o.v)-1][1]-Math.max(0,o.v)).toFixed(1)} more to reach ${CLASSES[clOf(o.v)-1][0]}</span>`:""}</div></div>
    <div class="ovcols"><div><h4>${c==null&&h.start?"First rating":"What changed"} · R${h.r} ${esc(h.n)}</h4><div class="rows why">${h.rows.length?h.rows.map(([t,v])=>`<div><span>${esc(t)}</span><span class="${cls(v)}">${sg(v)}</span></div>`).join(""):"<div><span>Did not race, so nothing changed</span><span>±0.0</span></div>"}${h.before!=null?`<div><span>Overall</span><span>${show(h.before)} → ${show(h.after)}</span></div>`:""}</div>
-    <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean driving and attendance</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div><div><span>Time trial speed${ttBest(d).length?` (${ttBest(d).length} of ${TT.count} tracks)`:""}</span><span class="${cls(o.pace)}">${ttBest(d).length?sg(o.pace):"No laps yet"}</span></div>${ttBest(d).map(x=>`<div><span class="msg">${esc(x.track)} ${lapT(x.time_ms)}</span><span class="msg">AI level ${+x.ai_level}</span></div>`).join("")}</div>
+    <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean driving and attendance</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div><div><span>Time trial speed${ttBest(d).length?` (${ttBest(d).length} of ${TT.count} tracks)`:""}</span><span class="${cls(o.pace)}">${ttBest(d).length?sg(o.pace):"No laps yet"}</span></div></div>
     <p class="msg" style="margin-top:10px">${o.n<3?`Only ${o.n} race${o.n===1?"":"s"} so far, so it will move a lot. `:""}${h.rows.some(x=>x[1]<0&&h.start&&x===h.rows[0])?"A result below your average pulls it down. ":""}<a href="#how-rankings" data-ovx>How power rankings work</a></p></div>
+    ${ttProfile(d)}
     <div><h4>Race by race</h4>${o.hist.slice(o.hist.findIndex(x=>x.start)).map(x=>`<div class="ovh"><span>R${x.r} ${esc(x.n)}<small>${esc(x.res)}${x.start&&x.res!=="Outside the points"&&x.res!=="DNF"&&x.res!=="DSQ"?`, ${x.pts} pts`:""}</small></span><span class="bar"><i style="width:${Math.max(0,(x.after||0)/max*100)}%"></i></span><b>${x.after==null?"–":show(x.after)}</b><span class="${x.before==null||x.after==null?"flat":cls(r1(x.after-x.before))}">${x.before==null||x.after==null?"":sg(r1(x.after-x.before))}</span></div>`).join("")}</div></div>`;};
 const ovd=$("ovDlg");let openO=null;
 const renderOvDlg=()=>{if(!openO)return;$("ovK").textContent=`${curTeam[openO]} · ${drv[openO]||0} championship points`;$("ovT").textContent=openO;$("ovB").innerHTML=ovProfile(openO);};
 const renderGrid=()=>{calcOvr();
+  $("ttBoard").innerHTML=TT.tracks.map(k=>{const l=trackList(k);return `<div><h4>${esc(k)}</h4>${l.map(([d,x],i)=>`<button class="drvbtn" type="button" data-ov="${esc(d)}" aria-label="${esc(d)}, ${lapT(x.time_ms)}, AI level ${+x.ai_level}"><span class="rk" style="width:20px;color:var(--mute);font-weight:600;text-align:right">${i+1}</span><span class="nm"><b>${esc(d)}</b><small>${lapT(x.time_ms)}${i?` · +${((x.time_ms-l[0][1].time_ms)/1000).toFixed(3)}`:""}</small></span><span class="lvb">${+x.ai_level}</span></button>`).join("")||'<p class="msg">No laps yet. Be the first.</p>'}</div>`;}).join("");
   $("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li>${drvBtn(d,`${drv[d]} pts${ovMove(d)?" · "+ovMove(d):""}`)}</li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");
   $("ovRank").innerHTML=CLASSES.map((c,k)=>{const ds=ovList.filter(d=>clOf(OV[d].v)===k);
     return `<div class="clsec"><header>${clTag(k)}<small>${clRange(k)}</small></header><div class="ovrank">${ds.map(d=>drvBtn(d,ovMove(d)||`${OV[d].n} races`,`<span class="rk">${ovList.indexOf(d)+1}</span>`)).join("")||'<p class="msg">Nobody here yet</p>'}</div></div>`;}).join("");
@@ -785,9 +796,16 @@ const renderMe=()=>{const box=$("meBox");
     <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div></div>
     <div class="mecard" style="margin-top:16px"><h3>Your overall</h3>${ovProfile(d)}</div>`;};
 /* ===== time trials (My driver tab) ===== */
-let meTab="me",ttKey=null,ttQKey=null;
+let meTab="me",ttKey=null,ttQKey=null,ttSeen=0,ttFresh=[];try{ttSeen=+localStorage.getItem("naf1-tt-seen")||0;}catch(e){}
+const decided=x=>x.decided_at?new Date(x.decided_at).getTime():0;
+const ttSay=x=>x.status==="approved"?`<b>Your ${esc(x.track)} lap is approved.</b> ${lapT(x.time_ms)} matches AI level <b>${+x.ai_level}</b>.`:`<b>Your ${esc(x.track)} lap wasn't accepted.</b> ${esc(x.note||"")}. Fix it and send it again.`;
 const showTab=()=>{const m=mine(),ok=dbState==="ok"&&m&&m.status==="approved",tt=ok&&meTab==="tt",q=isSteward?trials.filter(x=>x.status==="pending").length:0;
-  $("meTabs").hidden=!ok;$("meBox").hidden=tt;$("ttBox").hidden=!tt;$("ttBdg").hidden=!q;$("ttBdg").textContent=q;
+  $("meTabs").hidden=!ok;$("meBox").hidden=tt;$("ttBox").hidden=!tt;
+  const news=ok?trials.filter(x=>x.user_id===myId&&x.status!=="pending"&&decided(x)>ttSeen):[],open=tt&&$("me").classList.contains("on");
+  if(open&&news.length){ttFresh=[...news,...ttFresh.filter(x=>!news.some(y=>y.id===x.id))];ttSeen=Math.max(...news.map(decided));try{localStorage.setItem("naf1-tt-seen",ttSeen);}catch(e){}}
+  const wait=open?0:news.length,all=q+wait;for(const id of ["ttBdg","meBdg"]){$(id).hidden=!all;$(id).textContent=all;$(id).setAttribute("aria-label",all+" new");}
+  $("ttNews").innerHTML=ok?ttFresh.filter(x=>x.user_id===myId).map(x=>`<p class="warnbox${x.status==="approved"?" okbox":""}" style="margin-bottom:16px">${ttSay(x)}</p>`).join(""):"";
+  $("homeTT").hidden=!wait;$("homeTT").innerHTML=wait?`<a class="fia-alert" href="#time-trials"><b>${wait===1?`Your ${esc(news[0].track)} lap has been checked`:`${wait} of your laps have been checked`}</b><span>See your AI level</span></a>`:"";
   document.querySelectorAll("#meTabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===(tt?"tt":"me"))));};
 $("meTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){meTab=b.dataset.tab;showTab();}});
 const ttStatus=x=>x.status==="approved"?`<span class="up">AI level ${+x.ai_level}</span>`:x.status==="pending"?'<span class="flat">Being checked</span>':`<span class="down">Not accepted</span>`;
@@ -796,7 +814,7 @@ const renderTT=()=>{showTab();const m=mine();if(dbState!=="ok"||!m||m.status!=="
   if(ttKey!==myId){ttKey=myId;$("ttForm").innerHTML=`<h3>Send a lap</h3><ul class="ttl"><li>Time Trial mode, with <b>Equal Performance on</b></li><li>A 2026 car and the same setup as league races</li><li>Screenshot showing the track, your lap time and your gamertag</li></ul>
     <form class="form" id="ttF" style="margin-top:14px;max-width:none"><div class="f3"><label>Track<select id="ttTrack">${opts(TT.tracks.map(k=>[k,k]),"")}</select></label><label>Lap time<input class="f" id="ttTime" inputmode="text" autocomplete="off" placeholder="1:29.312" required></label></div>
     <label>Screenshot<input class="f file" id="ttFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><img id="ttPrev" alt="Your screenshot" hidden>
-    <div class="btns"><button class="btn go" type="submit">Send lap</button></div><p class="err" id="ttM" role="status"></p><p class="msg">Once approved, your time shows on your profile. Only you and the stewards can see the screenshot.</p></form>`;}
+    <div class="btns"><button class="btn go" type="submit">Send lap</button></div><p class="err" id="ttM" role="status"></p><p class="msg">When it's checked, you'll see a red number on My driver. Your time and AI level then show on your profile for everyone. Only you and the stewards can see the screenshot.</p></form>`;}
   $("ttMine").innerHTML=`<h3>Your speed</h3><div class="big">${best.length?sg(ttBonus(m.driver)):"–"}</div><p class="msg">${best.length?`added to your overall, from ${best.length} of ${TT.count} tracks`:`No approved laps yet. You can add up to ${TT.max.toFixed(1)} to your overall.`}</p>
     <div class="rows" style="margin-top:10px">${TT.tracks.map(k=>{const b=every.find(x=>x.track===k);return `<div><span>${esc(k)}${b?" · "+lapT(b.time_ms):""}</span><span>${b?"AI level "+ +b.ai_level+(best.includes(b)?"":' <span class="flat">(not in your best three)</span>'):'<span class="flat">No lap yet</span>'}</span></div>`}).join("")}</div>
     ${my.length?`<h4 style="margin:18px 0 4px">Laps you sent</h4><div class="rows why">${my.map(x=>`<div><span>${esc(x.track)} · ${lapT(x.time_ms)}${x.note?`<br><small class="msg">${esc(x.note)}</small>`:""}</span><span>${ttStatus(x)}</span></div>`).join("")}</div>`:""}
@@ -1052,16 +1070,16 @@ $("caseB").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id
 /* pages */
 const PAGES=["home","me","standings","calendar","fia","grid","rules","news","admin"];
 const route=()=>{if(location.hash==="#vote"){history.replaceState(null,"",location.pathname+location.search+"#home");route();openNext();return;}
-  if(location.hash==="#time-trials"){meTab="tt";showTab();}
+  if(location.hash==="#time-trials")meTab="tt";
   const how=location.hash==="#how-rankings",h=location.hash==="#time-trials"?"me":how||location.hash==="#power-rankings"?"grid":location.hash.slice(1),p=PAGES.includes(h)?h:"home";
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
   document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const on=document.querySelector(".links a[aria-current]"),ln=document.querySelector(".links");if(on)ln.scrollLeft=on.offsetLeft-ln.offsetLeft-(ln.clientWidth-on.offsetWidth)/2;
-  window.scrollTo(0,0);if(how)$("howRank").scrollIntoView();if(p==="home")draw();};
+  showTab();window.scrollTo(0,0);if(how)$("howRank").scrollIntoView();if(p==="home")draw();};
 window.addEventListener("hashchange",route);route();
 /* connect to Supabase (logins, profiles, votes) */
 const SB_URL="https://ytzehevumegkapstjgou.supabase.co",SB_KEY="sb_publishable__J_686BCBSnagFqRvlOTQA_xDSKDal_";
-const load=async()=>{const [m,v,n,ru,tt]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50),sb.from("rulings").select("id,incident_id,round,session,lap,drivers,outcome,severity,penalties,reason,created_at").order("created_at",{ascending:false}).limit(200),sb.from("time_trials").select("id,user_id,driver,track,time_ms,status,ai_level,note,shot_path,created_at").order("created_at",{ascending:false}).limit(1000)]);
+const load=async()=>{const [m,v,n,ru,tt]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50),sb.from("rulings").select("id,incident_id,round,session,lap,drivers,outcome,severity,penalties,reason,created_at").order("created_at",{ascending:false}).limit(200),sb.from("time_trials").select("id,user_id,driver,track,time_ms,status,ai_level,note,shot_path,created_at,decided_at").order("created_at",{ascending:false}).limit(1000)]);
   if(m.error||v.error)throw m.error||v.error;
   const map={};(m.data||[]).forEach(x=>{if(ROSTER.includes(x.driver)&&["pending","approved","blocked"].includes(x.status))map[x.user_id]={id:x.user_id,driver:x.driver,status:x.status,at:x.created_at,votes:{}}});
   (v.data||[]).forEach(x=>{const mm=map[x.user_id];if(mm&&(x.status==="in"||x.status==="out"))mm.votes[+x.round]=x.status});
