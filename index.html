@@ -317,7 +317,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><h4>What doesn't change it</h4><ul><li>Missing a race, if you vote "out" or tell an admin before it starts.</li><li>Sprint results. They still count for the championship.</li><li>Rounds 1 to 3, because we don't have their full results.</li></ul></div>
       <div><h4>Why did I score points and still go down?</h4><p>Because it's an average. If your average is 12 and you score 8, that race pulls you down. Beat your own average and you go up.</p></div>
       <div><h4>Why is he above me with fewer championship points?</h4><p>The championship adds up all your points. The power rankings show how much you score each time you race, so a driver who joined late can still be near the top.</p></div>
-      <div><h4>Show your speed in time trial</h4><p>Send your best laps on Bahrain, Jeddah and Abu Dhabi from <a href="#time-trials">My driver</a>. We compare each lap with the speed of the game's AI, using the F1Laps calculator. AI level 70 adds nothing and 110 adds the most. Each track is worth a third. Sending laps can only raise your overall, never lower it.</p></div>
+      <div><h4>Show your speed in time trial</h4><p>Send your best laps on Bahrain, Jeddah and Abu Dhabi from <a href="#time-trials">My driver</a>. We compare each lap with the speed of the game's AI, using the F1Laps calculator. AI level 80, the lobby level, adds nothing and 110 adds the most. Each track is worth a third. Sending laps can only raise your overall, never lower it.</p></div>
       <div><h4>How to climb</h4><ul><li>Finish the race. A DNF counts as 0 points.</li><li>Keep it clean. One severe penalty wipes out ten clean finishes.</li><li>Turn up, or say you can't before the start.</li></ul></div>
       <div><h4>Good to know</h4><p>With only a few races, your overall moves a lot. The more you race, the steadier it gets. Clean finishes count from Round 11 and no-shows from Round 12.</p></div>
     </div></div>
@@ -330,7 +330,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Sprint points</h3><p>Top 8 score on sprint weekends: Zandvoort, Imola, Brazil and Lusail.</p><div class="ptab" id="ptSprint"></div></div>
     <div class="rule"><h3>Constructor points</h3><p>Points belong to the team the driver was racing for that day. When a driver changes team, their earlier points stay with the old team.</p></div>
     <div class="rule"><h3>Car setups</h3><p>Fixed setups for everyone. Game: F1 2026.</p></div>
-    <div class="rule"><h3>Lobby settings</h3><p>AI difficulty is set to 70. That is the minimum pace every driver is expected to match.</p></div>
+    <div class="rule"><h3>Lobby settings</h3><p>AI difficulty is set to 80. That is the minimum pace every driver is expected to match.</p></div>
     <div class="rule"><h3>Disconnections and AI</h3><p>If the AI drives your car for most of the race, you are classified DNF with no points, and the drivers behind you move up. There is no penalty unless it was done on purpose.</p></div>
     <div class="rule"><h3>Finishing the race</h3><p>You must take the chequered flag to score. If you crash or retire and do not cross the line, you are classified DNF with no points, even if the game gives you a finishing position. The only exception is a disconnection (see above).</p></div>
     <div class="rule"><h3>Incidents and penalties</h3><p>Report incidents on the <a href="#fia">FIA page</a> with the drivers involved and a video. A steward reviews each report, and any penalty is published on the home page. Time penalties, points deductions and disqualifications update the results and both championships as soon as they are published.</p></div>
@@ -441,7 +441,7 @@ const EXTRA_STARTS={4:["Edward","Nikkos","Kcreator"],10:["Young Aaron"]};
 const SAVED_CONDUCT=[{id:4,round:11,outcome:"penalty",severity:"Severe",penalties:[{driver:"César",text:"23-second time penalty"}]}];
 /* Time trials: up to `max` overall. AI level `zero` (the league's lobby level) gives nothing, `full` gives everything.
    Each track is worth an equal share, so a driver needs a lap on every track for the full bonus. Admins approve every lap. */
-const TT={tracks:["Bahrain","Jeddah","Abu Dhabi"],zero:70,full:110,max:2,calc:"https://www.f1laps.com/f1-26/ai-difficulty-calculator/"};
+const TT={tracks:["Bahrain","Jeddah","Abu Dhabi"],zero:80,full:110,max:2,calc:"https://www.f1laps.com/f1-26/ai-difficulty-calculator/"};
 /* ===== END DATA ===== */
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
