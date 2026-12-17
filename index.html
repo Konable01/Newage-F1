@@ -228,6 +228,11 @@ input.file{padding:10px 12px;height:auto}
 .ovh{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em 3.4em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
 .ovh small{display:block;color:var(--mute);font-size:13px}.ovh .bar i{background:var(--gold)}.ovh>:nth-last-child(-n+2){text-align:right}
 .how{margin-top:16px}.how>p{max-width:70ch}.how .ovcols p,.how li{color:#cdd1db}.how .ovcols p{margin:0}.how ul{margin:0;padding-left:1.2em}.how li+li{margin-top:6px}.rows.why div>span:last-child{flex:none}.how .ovcols{display:block;columns:3 280px;column-gap:32px}.how .ovcols>div{break-inside:avoid;padding-bottom:22px}
+.mtabs{display:flex;gap:6px;margin-bottom:16px}.mtabs button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.mtabs button[aria-pressed=true]{border-color:var(--red);background:#2a0d10;color:var(--ink)}.mtabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ttl{margin:8px 0 0;padding-left:1.2em;color:#cdd1db}.ttl li+li{margin-top:4px}
+.ttcase{display:grid;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.ttcase:last-child{border-bottom:0}.ttcase img,#ttPrev{display:block;max-width:100%;max-height:60vh;border-radius:8px}
+.ttcase .btns{align-items:end}.ttcase label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.ttcase input{max-width:150px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -263,8 +268,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></header>
 
 <section class="band page" id="me"><div class="wrap">
-  <div class="sec-head"><h2>My driver</h2><p>Link your account to your driver once. Then mark your attendance and see where you stand.</p></div>
+  <div class="sec-head"><h2>My driver</h2><p>Link your account to your driver once. Then mark your attendance, see where you stand and send your time trial laps.</p></div>
+  <div class="mtabs" id="meTabs" hidden><button type="button" data-tab="me" aria-pressed="true">My season</button><button type="button" data-tab="tt" aria-pressed="false">Time trials<span class="bdg" id="ttBdg" hidden></span></button></div>
   <div id="meBox"><p class="msg">Connecting to the league database…</p></div>
+  <div id="ttBox" hidden><div id="ttQ" class="mecard" style="margin-bottom:16px" hidden></div><div class="two-a"><div id="ttForm" class="mecard"></div><div id="ttMine" class="mecard"></div></div></div>
 </div></section>
 
 <dialog id="dlg" aria-labelledby="dlgT"><div class="dlg-h"><div><small id="dlgK" style="color:var(--mute)"></small><h2 id="dlgT"></h2></div><button class="x" id="dlgX" aria-label="Close">×</button></div><div class="dlg-b" id="dlgB"></div></dialog>
@@ -301,7 +308,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Driver changes</h3><p id="moves"></p></div>
   </div>
   <div class="mecard how" id="howRank"><h3>How power rankings work</h3>
-    <p>Your overall is one number that shows how strong you are right now. It's your <b>average points per race you start</b>, plus or minus your <b>conduct score</b> for clean driving and turning up.</p>
+    <p>Your overall is one number that shows how strong you are right now. It's your <b>average points per race you start</b>, plus or minus your <b>conduct score</b> for clean driving and turning up. Time trial laps can add up to <b>2.0</b> more.</p>
     <p class="warnbox" id="howEx"></p>
     <div class="ovcols">
       <div><h4>What moves your overall</h4><div class="rows why" id="howMoves"></div></div>
@@ -310,6 +317,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><h4>What doesn't change it</h4><ul><li>Missing a race, if you vote "out" or tell an admin before it starts.</li><li>Sprint results. They still count for the championship.</li><li>Rounds 1 to 3, because we don't have their full results.</li></ul></div>
       <div><h4>Why did I score points and still go down?</h4><p>Because it's an average. If your average is 12 and you score 8, that race pulls you down. Beat your own average and you go up.</p></div>
       <div><h4>Why is he above me with fewer championship points?</h4><p>The championship adds up all your points. The power rankings show how much you score each time you race, so a driver who joined late can still be near the top.</p></div>
+      <div><h4>Show your speed in time trial</h4><p>Send your best laps on Bahrain, Jeddah and Abu Dhabi from <a href="#time-trials">My driver</a>. We compare each lap with the speed of the game's AI, using the F1Laps calculator. AI level 70 adds nothing and 110 adds the most. Each track is worth a third. Sending laps can only raise your overall, never lower it.</p></div>
       <div><h4>How to climb</h4><ul><li>Finish the race. A DNF counts as 0 points.</li><li>Keep it clean. One severe penalty wipes out ten clean finishes.</li><li>Turn up, or say you can't before the start.</li></ul></div>
       <div><h4>Good to know</h4><p>With only a few races, your overall moves a lot. The more you race, the steadier it gets. Clean finishes count from Round 11 and no-shows from Round 12.</p></div>
     </div></div>
@@ -431,6 +439,9 @@ const OVR={from:4,cleanFrom:11,clean:.2,warn:.2,noshow:.5,sev:{Minor:.5,Moderate
 const CLASSES=[["Elite",15],["Front-runner",10],["Contender",6],["Midfielder",3],["Prospect",0]];
 const EXTRA_STARTS={4:["Edward","Nikkos","Kcreator"],10:["Young Aaron"]};
 const SAVED_CONDUCT=[{id:4,round:11,outcome:"penalty",severity:"Severe",penalties:[{driver:"César",text:"23-second time penalty"}]}];
+/* Time trials: up to `max` overall. AI level `zero` (the league's lobby level) gives nothing, `full` gives everything.
+   Each track is worth an equal share, so a driver needs a lap on every track for the full bonus. Admins approve every lap. */
+const TT={tracks:["Bahrain","Jeddah","Abu Dhabi"],zero:70,full:110,max:2,calc:"https://www.f1laps.com/f1-26/ai-difficulty-calculator/"};
 /* ===== END DATA ===== */
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -635,9 +646,15 @@ const ROSTER=[...GRID.flatMap(([,ds])=>ds.filter(Boolean)),...RESERVES];
 let conduct=SAVED_CONDUCT;try{const c=JSON.parse(localStorage.getItem("naf1-conduct"));if(Array.isArray(c))conduct=c;}catch(e){}
 const r1=x=>Math.round(x*10+1e-6)/10,sg=x=>(x>0?"+":x<0?"−":"±")+Math.abs(x).toFixed(1),cls=x=>x>0?"up":x<0?"down":"flat";
 const show=x=>Math.max(0,x).toFixed(1);
+let trials=[];try{const c=JSON.parse(localStorage.getItem("naf1-tt"));if(Array.isArray(c))trials=c;}catch(e){}
+const lapT=ms=>`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,"0")}.${String(ms%1000).padStart(3,"0")}`;
+/* best approved lap per track, and what they add together */
+const ttBest=d=>TT.tracks.map(k=>trials.filter(x=>x.driver===d&&x.track===k&&x.status==="approved"&&x.ai_level!=null).sort((a,b)=>b.ai_level-a.ai_level||a.time_ms-b.time_ms)[0]).filter(Boolean);
+const lapWorth=x=>Math.min(1,Math.max(0,(x.ai_level-TT.zero)/(TT.full-TT.zero)))*TT.max/TT.tracks.length;
+const ttBonus=d=>r1(ttBest(d).reduce((a,x)=>a+lapWorth(x),0));
 let OV={},ovList=[];
 const calcOvr=()=>{OV={};const races=[...HISTORY,...SESS].filter(x=>x.type==="race"&&x.round>=OVR.from).sort((a,b)=>a.round-b.round);
-  [...new Set([...Object.keys(curTeam)])].forEach(d=>{let tot=0,n=0,cond=0,now=null;const hist=[];
+  [...new Set([...Object.keys(curTeam)])].forEach(d=>{let tot=0,n=0,cond=0,now=null;const pace=ttBonus(d);const hist=[];
     races.forEach(s=>{const i=s.order.findIndex(o=>o[0]===d),start=i>=0||(EXTRA_STARTS[s.round]||[]).includes(d),out=(s.dnf||[]).includes(d);
       const acts=conduct.filter(x=>+x.round===s.round&&pensOf(x).some(p=>p.driver===d)).map(x=>{const w=x.outcome==="warning",v=w?OVR.warn:OVR.sev[x.severity]??OVR.unset;
         return [w?"Stewards' warning":`Penalty: ${pensOf(x).filter(p=>p.driver===d).map(p=>p.text).join(", ")}${x.severity?" ("+x.severity.toLowerCase()+")":""}`,-v];});
@@ -649,9 +666,9 @@ const calcOvr=()=>{OV={};const races=[...HISTORY,...SESS].filter(x=>x.type==="ra
       const c=acts.reduce((a,x)=>a+x[1],0);cond+=c;
       h.res=!start?"Did not race":out?((s.dsq||[]).includes(d)?"DSQ":"DNF"):i>=0?"P"+(i+1):"Outside the points";h.pts=pts;
       if(!n){h.after=now;h.rows=acts;return;}
-      now=r1(tot/n+cond);h.after=now;
-      h.rows=[...(start?[[`${h.res}, ${pts} point${pts===1?"":"s"}`,r1(now-(h.before??0)-c)]]:[]),...acts];});
-    OV[d]={v:now,n,tot,hist,avg:n?r1(tot/n):null,cond:r1(cond)};});
+      now=r1(tot/n+cond+pace);h.after=now;
+      h.rows=[...(start?[[`${h.res}, ${pts} point${pts===1?"":"s"}`,r1(now-(h.before??pace)-c)]]:[]),...acts];});
+    OV[d]={v:now,pace,n,tot,hist,avg:n?r1(tot/n):null,cond:r1(cond)};});
   ovList=ROSTER.filter(d=>OV[d]&&OV[d].v!=null).sort((a,b)=>OV[b].v-OV[a].v||OV[b].n-OV[a].n||a.localeCompare(b));};
 const lastCh=d=>{const h=OV[d].hist.at(-1);return h&&h.before!=null&&h.after!=null?r1(h.after-h.before):null;};
 const clOf=v=>CLASSES.findIndex(c=>Math.max(0,v)>=c[1]),clRange=i=>i===0?`${CLASSES[0][1]} or more`:i===CLASSES.length-1?`under ${CLASSES[i-1][1]}`:`${CLASSES[i][1].toFixed(1)} to ${(CLASSES[i-1][1]-.1).toFixed(1)}`;
@@ -663,7 +680,7 @@ const ovProfile=d=>{const o=OV[d],h=o.hist.at(-1),rk=ovList.indexOf(d)+1,c=lastC
   if(o.v==null)return `<p class="msg">Not rated yet. ${esc(d)} gets an overall after his next race.</p>`;
   return `<div class="ovtop"><div class="big">${show(o.v)}</div><div class="ovsum"><span>${clTag(clOf(o.v))}</span><b>${rk?`${rk===1?"Best":"#"+rk} of ${ovList.length} drivers`:"Overall"}</b><span>${c==null?"":c===0?'<span class="flat">No change after the last race</span>':`<span class="${cls(c)}">${sg(c)}</span> after ${esc(h.n)}`}</span>${clOf(o.v)?`<span class="msg">${r1(CLASSES[clOf(o.v)-1][1]-Math.max(0,o.v)).toFixed(1)} more to reach ${CLASSES[clOf(o.v)-1][0]}</span>`:""}</div></div>
    <div class="ovcols"><div><h4>${c==null&&h.start?"First rating":"What changed"} · R${h.r} ${esc(h.n)}</h4><div class="rows why">${h.rows.length?h.rows.map(([t,v])=>`<div><span>${esc(t)}</span><span class="${cls(v)}">${sg(v)}</span></div>`).join(""):"<div><span>Did not race, so nothing changed</span><span>±0.0</span></div>"}${h.before!=null?`<div><span>Overall</span><span>${show(h.before)} → ${show(h.after)}</span></div>`:""}</div>
-    <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean driving and attendance</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div></div>
+    <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean driving and attendance</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div><div><span>Time trial speed${ttBest(d).length?` (${ttBest(d).length} of ${TT.tracks.length} tracks)`:""}</span><span class="${cls(o.pace)}">${ttBest(d).length?sg(o.pace):"No laps yet"}</span></div>${ttBest(d).map(x=>`<div><span class="msg">${esc(x.track)} ${lapT(x.time_ms)}</span><span class="msg">AI level ${+x.ai_level}</span></div>`).join("")}</div>
     <p class="msg" style="margin-top:10px">${o.n<3?`Only ${o.n} race${o.n===1?"":"s"} so far, so it will move a lot. `:""}${h.rows.some(x=>x[1]<0&&h.start&&x===h.rows[0])?"A result below your average pulls it down. ":""}<a href="#how-rankings" data-ovx>How power rankings work</a></p></div>
     <div><h4>Race by race</h4>${o.hist.slice(o.hist.findIndex(x=>x.start)).map(x=>`<div class="ovh"><span>R${x.r} ${esc(x.n)}<small>${esc(x.res)}${x.start&&x.res!=="Outside the points"&&x.res!=="DNF"&&x.res!=="DSQ"?`, ${x.pts} pts`:""}</small></span><span class="bar"><i style="width:${Math.max(0,(x.after||0)/max*100)}%"></i></span><b>${x.after==null?"–":show(x.after)}</b><span class="${x.before==null||x.after==null?"flat":cls(r1(x.after-x.before))}">${x.before==null||x.after==null?"":sg(r1(x.after-x.before))}</span></div>`).join("")}</div></div>`;};
 const ovd=$("ovDlg");let openO=null;
@@ -672,10 +689,10 @@ const renderGrid=()=>{calcOvr();
   $("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li>${drvBtn(d,`${drv[d]} pts${ovMove(d)?" · "+ovMove(d):""}`)}</li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");
   $("ovRank").innerHTML=CLASSES.map((c,k)=>{const ds=ovList.filter(d=>clOf(OV[d].v)===k);
     return `<div class="clsec"><header>${clTag(k)}<small>${clRange(k)}</small></header><div class="ovrank">${ds.map(d=>drvBtn(d,ovMove(d)||`${OV[d].n} races`,`<span class="rk">${ovList.indexOf(d)+1}</span>`)).join("")||'<p class="msg">Nobody here yet</p>'}</div></div>`;}).join("");
-  const e=ovList[0],o=OV[e];$("howEx").innerHTML=`<b>Example:</b> ${esc(e)} has scored ${o.tot} points in ${o.n} races, an average of ${o.avg.toFixed(1)}. His conduct score is ${sg(o.cond)}, so his overall is <b>${show(o.v)}</b>.`;renderOvDlg();};
+  const e=ovList[0],o=OV[e];$("howEx").innerHTML=`<b>Example:</b> ${esc(e)} has scored ${o.tot} points in ${o.n} races, an average of ${o.avg.toFixed(1)}. His conduct score is ${sg(o.cond)}${o.pace?` and his time trials add ${o.pace.toFixed(1)}`:""}, so his overall is <b>${show(o.v)}</b>.`;renderOvDlg();};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(b){openO=b.dataset.ov;renderOvDlg();ovd.showModal();$("ovB").parentNode.scrollTop=0;}if(e.target.closest("[data-ovx]")&&location.hash==="#how-rankings")setTimeout(()=>$("howRank").scrollIntoView());if(e.target.closest("[data-ovx]")||e.target===ovd||e.target.id==="ovX")ovd.close();});
 ovd.addEventListener("close",()=>{openO=null});
-$("howMoves").innerHTML=[["Score more than your average","Up",1],["Score less than your average, or DNF","Down",-1],["Fastest lap, if you finish in the top 10","+1 point",1],["Clean finish",sg(OVR.clean),1],["Stewards' warning",sg(-OVR.warn),-1],["No-show without notice",sg(-OVR.noshow),-1],...Object.entries(OVR.sev).map(([k,v])=>[k+" penalty",sg(-v),-1])].map(([k,v,c])=>`<div><span>${k}</span><span class="${cls(c)}">${v}</span></div>`).join("");
+$("howMoves").innerHTML=[["Score more than your average","Up",1],["Score less than your average, or DNF","Down",-1],["Fastest lap, if you finish in the top 10","+1 point",1],["Clean finish",sg(OVR.clean),1],["Time trial laps","up to "+sg(TT.max),1],["Stewards' warning",sg(-OVR.warn),-1],["No-show without notice",sg(-OVR.noshow),-1],...Object.entries(OVR.sev).map(([k,v])=>[k+" penalty",sg(-v),-1])].map(([k,v,c])=>`<div><span>${k}</span><span class="${cls(c)}">${v}</span></div>`).join("");
 $("howCls").innerHTML=CLASSES.map((c,i)=>`<div><span>${clTag(i)}</span><span>${clRange(i)}</span></div>`).join("");
 /* a decision was published, changed or withdrawn: redo every number on the site */
 const syncRulings=()=>{const slim=rulings.filter(isPen).map(x=>({id:x.id,round:x.round,session:x.session,outcome:x.outcome,penalties:pensOf(x)})).sort((a,b)=>a.id-b.id);
@@ -745,7 +762,7 @@ const renderMe=()=>{const box=$("meBox");
   if(dbState==="out"){box.innerHTML=`<div class="me"><div class="mecard"><h3>Log in</h3><p class="msg" style="margin:6px 0 14px">First time here? Enter your email, choose a password and tap Create account.</p>
     <form class="form" id="lg"><label>Email<input class="f" id="lgE" type="email" autocomplete="email" required></label><label>Password<input class="f" id="lgP" type="password" autocomplete="current-password" minlength="6" required></label>
     <div class="btns"><button class="btn go" type="submit" data-a="in">Log in</button><button class="btn" type="submit" data-a="up">Create account</button></div><p class="err" id="lgM" role="status"></p></form></div>
-    <div class="mecard"><h3>What you get</h3><div class="rows" style="margin-top:8px"><div><span>Vote on attendance for every round</span><span></span></div><div><span>Your position and the gap to the car ahead</span><span></span></div><div><span>Your overall, and why it went up or down</span><span></span></div><div><span>Your teammate battle</span><span></span></div><div><span>Your next three races</span><span></span></div></div><p class="msg" style="margin-top:12px">Forgot your password? Ask an admin to reset it.</p></div></div>`;return;}
+    <div class="mecard"><h3>What you get</h3><div class="rows" style="margin-top:8px"><div><span>Vote on attendance for every round</span><span></span></div><div><span>Your position and the gap to the car ahead</span><span></span></div><div><span>Your overall, and why it went up or down</span><span></span></div><div><span>Your teammate battle</span><span></span></div><div><span>Send time trial laps to raise your overall</span><span></span></div><div><span>Your next three races</span><span></span></div></div><p class="msg" style="margin-top:12px">Forgot your password? Ask an admin to reset it.</p></div></div>`;return;}
   const m=mine();
   if(!m){const free=ROSTER.filter(d=>!claimedBy(d));
     box.innerHTML=`<div class="mecard"><h3>Who are you?</h3><p class="msg" style="margin:6px 0 12px">Pick your driver. An admin checks every request before your profile unlocks. Each driver can only be linked to one account.</p><div class="btns"><label for="pick" class="msg" style="align-self:center">Driver</label><select id="pick">${free.map(d=>`<option>${esc(d)}</option>`).join("")}</select><button class="btn go" id="claim">Send request</button></div><p class="err" id="clM" role="status"></p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div>`;return;}
@@ -767,6 +784,45 @@ const renderMe=()=>{const box=$("meBox");
     <div class="mecard"><h3>Your next races</h3><div class="rows" style="margin-top:8px">${nextRs.map(([r,n])=>{const v=(m.votes||{})[r];return `<div><span>R${r} ${esc(n)} · ${esc(DATES[r]||"")}</span><span>${v==="in"?"Racing":v==="out"?"Out":`<button class="btn" data-open="${r}" style="min-height:36px">Vote</button>`}</span></div>`}).join("")}</div>
     <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div></div>
     <div class="mecard" style="margin-top:16px"><h3>Your overall</h3>${ovProfile(d)}</div>`;};
+/* ===== time trials (My driver tab) ===== */
+let meTab="me",ttKey=null,ttQKey=null;
+const showTab=()=>{const m=mine(),ok=dbState==="ok"&&m&&m.status==="approved",tt=ok&&meTab==="tt",q=isSteward?trials.filter(x=>x.status==="pending").length:0;
+  $("meTabs").hidden=!ok;$("meBox").hidden=tt;$("ttBox").hidden=!tt;$("ttBdg").hidden=!q;$("ttBdg").textContent=q;
+  document.querySelectorAll("#meTabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===(tt?"tt":"me"))));};
+$("meTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){meTab=b.dataset.tab;showTab();}});
+const ttStatus=x=>x.status==="approved"?`<span class="up">AI level ${+x.ai_level}</span>`:x.status==="pending"?'<span class="flat">Being checked</span>':`<span class="down">Not accepted</span>`;
+const renderTT=()=>{showTab();const m=mine();if(dbState!=="ok"||!m||m.status!=="approved"){ttKey=ttQKey=null;return;}
+  const my=trials.filter(x=>x.user_id===myId),best=ttBest(m.driver);
+  if(ttKey!==myId){ttKey=myId;$("ttForm").innerHTML=`<h3>Send a lap</h3><ul class="ttl"><li>Time Trial mode, with <b>Equal Performance on</b></li><li>A 2026 car and the same setup as league races</li><li>Screenshot showing the track, your lap time and your gamertag</li></ul>
+    <form class="form" id="ttF" style="margin-top:14px;max-width:none"><div class="f3"><label>Track<select id="ttTrack">${opts(TT.tracks.map(k=>[k,k]),"")}</select></label><label>Lap time<input class="f" id="ttTime" inputmode="text" autocomplete="off" placeholder="1:29.312" required></label></div>
+    <label>Screenshot<input class="f file" id="ttFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><img id="ttPrev" alt="Your screenshot" hidden>
+    <div class="btns"><button class="btn go" type="submit">Send lap</button></div><p class="err" id="ttM" role="status"></p><p class="msg">Once approved, your time shows on your profile. Only you and the stewards can see the screenshot.</p></form>`;}
+  $("ttMine").innerHTML=`<h3>Your speed</h3><div class="big">${best.length?sg(ttBonus(m.driver)):"–"}</div><p class="msg">${best.length?`added to your overall, from ${best.length} of ${TT.tracks.length} tracks`:`No approved laps yet. You can add up to ${TT.max.toFixed(1)} to your overall.`}</p>
+    <div class="rows" style="margin-top:10px">${TT.tracks.map(k=>{const b=best.find(x=>x.track===k);return `<div><span>${esc(k)}${b?" · "+lapT(b.time_ms):""}</span><span>${b?"AI level "+ +b.ai_level:'<span class="flat">No lap yet</span>'}</span></div>`}).join("")}</div>
+    ${my.length?`<h4 style="margin:18px 0 4px">Laps you sent</h4><div class="rows why">${my.map(x=>`<div><span>${esc(x.track)} · ${lapT(x.time_ms)}${x.note?`<br><small class="msg">${esc(x.note)}</small>`:""}</span><span>${ttStatus(x)}</span></div>`).join("")}</div>`:""}
+    <p class="msg" style="margin-top:12px">Found more time? Send a new lap. Your best one on each track counts, and a slower lap never costs you anything. <a href="#how-rankings">How it counts</a></p>`;
+  const q=isSteward?trials.filter(x=>x.status==="pending").reverse():[],qk=q.map(x=>x.id).join();$("ttQ").hidden=!q.length;
+  if(qk!==ttQKey){ttQKey=qk;$("ttQ").innerHTML=`<h3>Laps to check (${q.length})</h3><p class="msg" style="margin-top:6px">Open the screenshot and check the track, time and gamertag. Then type the lap into the <a href="${TT.calc}" target="_blank" rel="noopener noreferrer">F1Laps calculator</a> and enter the AI level it gives you.</p>${q.map(x=>`<div class="ttcase" data-tt="${+x.id}"><div><b>${esc(x.driver)}</b> · ${esc(x.track)} · <b>${lapT(x.time_ms)}</b> <span class="msg">${esc(fmtT(x.created_at))}</span></div><div data-img><button class="btn sm" type="button" data-t="shot">Show screenshot</button></div>
+    ${x.user_id===myId?'<p class="msg">This is your own lap, so another steward or admin has to check it.</p>':`<div class="btns"><label>AI level<input class="f" type="number" inputmode="numeric" min="0" max="110" id="ttL${+x.id}"></label><button class="btn ok" type="button" data-t="ok">Approve</button><label>Or reject because<select id="ttR${+x.id}">${opts(["The screenshot isn't clear","The time or track doesn't match","The gamertag isn't visible","Wrong settings"].map(t=>[t,t]),"")}</select></label><button class="btn" type="button" data-t="no">Reject</button></div>`}<p class="err" role="status"></p></div>`).join("")}`;}};
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1920/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("img")),"image/jpeg",.85));}finally{URL.revokeObjectURL(u);}};
+$("ttForm").addEventListener("change",e=>{if(e.target.id!=="ttFile")return;const f=e.target.files[0],v=$("ttPrev");if(v.src)URL.revokeObjectURL(v.src);v.hidden=!f;if(f)v.src=URL.createObjectURL(f);});
+$("ttForm").addEventListener("submit",async e=>{e.preventDefault();const M=$("ttM"),t=/^\s*(\d):([0-5]\d)[.,:](\d{3})\s*$/.exec($("ttTime").value),f=$("ttFile").files[0],track=$("ttTrack").value;
+  if(!t){M.textContent="Write the time like this: 1:29.312";return;}const ms=+t[1]*60000+ +t[2]*1000+ +t[3];if(ms<40000||ms>240000){M.textContent="That lap time doesn't look right. Check it and try again.";return;}
+  if(!f){M.textContent="Add the screenshot.";return;}if(trials.some(x=>x.user_id===myId&&x.track===track&&x.status==="pending")){M.textContent=`Your last ${track} lap is still being checked. You can send another after that.`;return;}
+  const b=e.target.querySelector("button[type=submit]");b.disabled=true;M.textContent="Sending…";
+  try{let img;try{img=await shrink(f);}catch(x){throw new Error("We couldn't open that image. Use a JPG or PNG screenshot.");}
+    const path=`${myId}/${Date.now()}.jpg`,up=await sb.storage.from("tt-shots").upload(path,img,{contentType:"image/jpeg"});if(up.error)throw new Error("The screenshot didn't upload. Try again.");
+    const {error}=await sb.from("time_trials").insert({user_id:myId,driver:mine().driver,track,time_ms:ms,shot_path:path});if(error)throw new Error("Couldn't save your lap. Try again.");
+    e.target.reset();$("ttPrev").hidden=true;$("ttPrev").removeAttribute("src");await load().catch(()=>{});renderAll();$("ttM").innerHTML=`<span class="up">Sent. Your ${esc(track)} lap is being checked.</span>`;
+  }catch(x){M.textContent=x.message;}b.disabled=false;});
+$("ttQ").addEventListener("click",async e=>{const b=e.target.closest("[data-t]");if(!b)return;const c=b.closest("[data-tt]"),x=trials.find(y=>y.id===+c.dataset.tt),M=c.querySelector(".err");if(!x)return;
+  if(b.dataset.t==="shot"){b.disabled=true;const {data,error}=await sb.storage.from("tt-shots").createSignedUrl(x.shot_path,3600);if(error||!data){b.disabled=false;M.textContent="The screenshot didn't load. Try again.";return;}
+    const a=document.createElement("a"),i=new Image();a.href=i.src=data.signedUrl;a.target="_blank";a.rel="noopener";i.alt=`Lap screenshot from ${x.driver}`;a.append(i);b.replaceWith(a);return;}
+  const ok=b.dataset.t==="ok",raw=$("ttL"+x.id).value,lv=Math.round(+raw);if(ok&&(raw===""||!(lv>=0&&lv<=110))){M.textContent="Enter the AI level from the calculator, from 0 to 110.";return;}
+  b.disabled=true;const {data,error}=await sb.from("time_trials").update(ok?{status:"approved",ai_level:lv,note:null}:{status:"rejected",note:$("ttR"+x.id).value}).eq("id",x.id).select("id");
+  if(error||!data||!data.length){b.disabled=false;M.textContent="Couldn't save. Try again.";return;}await load().catch(()=>{});renderAll();});
+
 $("meBox").addEventListener("click",async e=>{
   if(e.target.id==="claim"){const d=$("pick").value;if(!ROSTER.includes(d)||claimedBy(d))return;e.target.disabled=true;
     const {error}=await sb.from("members").insert({user_id:myId,driver:d});
@@ -783,7 +839,7 @@ $("meBox").addEventListener("submit",async e=>{e.preventDefault();const f=e.targ
   if(res.error){const m=res.error.message||"";msg.textContent=/invalid login/i.test(m)?"Wrong email or password. New here? Tap Create account.":/already registered/i.test(m)?"That email already has an account. Tap Log in.":/password/i.test(m)?"Password must be at least 6 characters.":"Something went wrong: "+m;return;}
   if(a==="up"&&!res.data.session){msg.textContent="Account created. Check your email to confirm it, then log in.";return;}
   msg.textContent="";});
-const renderAll=()=>{renderCal();renderMe();renderDlg();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();};
+const renderAll=()=>{renderCal();renderMe();renderTT();renderDlg();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();};
 
 
 /* admin */
@@ -996,7 +1052,8 @@ $("caseB").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id
 /* pages */
 const PAGES=["home","me","standings","calendar","fia","grid","rules","news","admin"];
 const route=()=>{if(location.hash==="#vote"){history.replaceState(null,"",location.pathname+location.search+"#home");route();openNext();return;}
-  const how=location.hash==="#how-rankings",h=how||location.hash==="#power-rankings"?"grid":location.hash.slice(1),p=PAGES.includes(h)?h:"home";
+  if(location.hash==="#time-trials"){meTab="tt";showTab();}
+  const how=location.hash==="#how-rankings",h=location.hash==="#time-trials"?"me":how||location.hash==="#power-rankings"?"grid":location.hash.slice(1),p=PAGES.includes(h)?h:"home";
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
   document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const on=document.querySelector(".links a[aria-current]"),ln=document.querySelector(".links");if(on)ln.scrollLeft=on.offsetLeft-ln.offsetLeft-(ln.clientWidth-on.offsetWidth)/2;
@@ -1004,13 +1061,14 @@ const route=()=>{if(location.hash==="#vote"){history.replaceState(null,"",locati
 window.addEventListener("hashchange",route);route();
 /* connect to Supabase (logins, profiles, votes) */
 const SB_URL="https://ytzehevumegkapstjgou.supabase.co",SB_KEY="sb_publishable__J_686BCBSnagFqRvlOTQA_xDSKDal_";
-const load=async()=>{const [m,v,n,ru]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50),sb.from("rulings").select("id,incident_id,round,session,lap,drivers,outcome,severity,penalties,reason,created_at").order("created_at",{ascending:false}).limit(200)]);
+const load=async()=>{const [m,v,n,ru,tt]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50),sb.from("rulings").select("id,incident_id,round,session,lap,drivers,outcome,severity,penalties,reason,created_at").order("created_at",{ascending:false}).limit(200),sb.from("time_trials").select("id,user_id,driver,track,time_ms,status,ai_level,note,shot_path,created_at").order("created_at",{ascending:false}).limit(1000)]);
   if(m.error||v.error)throw m.error||v.error;
   const map={};(m.data||[]).forEach(x=>{if(ROSTER.includes(x.driver)&&["pending","approved","blocked"].includes(x.status))map[x.user_id]={id:x.user_id,driver:x.driver,status:x.status,at:x.created_at,votes:{}}});
   (v.data||[]).forEach(x=>{const mm=map[x.user_id];if(mm&&(x.status==="in"||x.status==="out"))mm.votes[+x.round]=x.status});
   allMembers=Object.values(map);members=allMembers.filter(x=>x.status!=="blocked");
   dbNews=n.error?[]:(n.data||[]);
-  if(!ru.error){rulings=ru.data||[];syncRulings();}
+  if(!tt.error){trials=tt.data||[];try{localStorage.setItem("naf1-tt",JSON.stringify(trials.filter(x=>x.status==="approved").map(({driver,track,time_ms,status,ai_level})=>({driver,track,time_ms,status,ai_level}))));}catch(e){}}
+  if(!ru.error){rulings=ru.data||[];syncRulings();}else renderGrid();
   isAdmin=false;contacts={};
   if(!myId){isSteward=false;incidents=[];stewards=[];}
   else{const [st,inc]=await Promise.all([sb.from("stewards").select("user_id"),sb.from("incidents").select("*").order("created_at",{ascending:false}).limit(500)]);
@@ -1025,7 +1083,7 @@ const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||
   sb=window.supabase.createClient(SB_URL,SB_KEY);
   const {data}=await sb.auth.getSession();setUser(data.session);await load();renderAll();
   sb.auth.onAuthStateChange((ev,s)=>{setUser(s);load().then(renderAll,renderAll);});
-  setInterval(()=>{if(!document.hidden)load().then(()=>{renderCal();renderDlg();if(dbState==="ok"&&!$("meBox").contains(document.activeElement))renderMe();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();},()=>{})},60000);
+  setInterval(()=>{if(!document.hidden)load().then(()=>{renderCal();renderDlg();if(dbState==="ok"&&!$("meBox").contains(document.activeElement))renderMe();if(!$("ttQ").contains(document.activeElement))renderTT();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();},()=>{})},60000);
 }catch(err){dbState="off";renderAll();}})();
 
 /* grid */
