@@ -237,6 +237,10 @@ input.file{padding:10px 12px;height:auto}
 .tboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 28px;margin-top:12px}.tboard h4{margin:0 0 4px;font-size:17px}.tboard .drvbtn .nm small{font-variant-numeric:tabular-nums}
 .lvb{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:20px;min-width:48px;text-align:center;background:#2a1d4d;color:#d9c9ff;border-radius:6px;padding:2px 8px;flex:none}
 .okbox{border-color:#2fbf71;background:#10281b}
+.rx{margin-top:auto;padding-top:12px}.rx .rb{display:flex;flex-wrap:wrap;gap:6px}
+.rx button{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:48px;justify-content:center;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.rx button span{font-size:19px;line-height:1}.rx button:hover{border-color:var(--mute)}.rx button[aria-pressed=true]{border-color:var(--red);background:#2a0d10}.rx button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.story .rx p,.rx p{margin:8px 0 0;font-size:14px;color:var(--mute);white-space:normal}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -729,6 +733,20 @@ const renderCal=()=>{$("cal").innerHTML=CAL.map(([r,n,c,sp])=>{const isDone=done
   return (r===9?`<div class="brk">Season break · halfway</div>`:"")+`<button class="rnd ${isDone?"done":""} ${isNext?"nextup":""}" data-r="${r}"><span class="r">R${r}</span><b>${esc(n)}${sp?'<span class="tag sp">Sprint</span>':''}</b><small>${esc(c)} · ${info}</small>${extra}</button>`}).join("");};
 renderCal();
 
+/* ===== reactions: one per driver per story or race ===== */
+const EMO=[["fire","🔥","Fire"],["clap","👏","Well done"],["laugh","😂","Funny"],["wow","😮","Wow"],["sad","😢","Sad"]];
+let reacts=[],rxBusy=false,rxMsg=null;
+const rxNames=l=>{const n=l.map(x=>x.user_id===myId?"You":(allMembers.find(m=>m.id===x.user_id)||{}).driver).filter(Boolean).sort((a,b)=>(b==="You")-(a==="You"));return !n.length?"":n.length<=4?n.join(", ").replace(/, ([^,]*)$/," and $1"):`${n.slice(0,3).join(", ")} and ${n.length-3} others`;};
+const rxBar=t=>{const l=reacts.filter(x=>x.target===t),me=l.find(x=>x.user_id===myId),who=rxNames(l);
+  return `<div class="rx" data-rx="${esc(t)}"><div class="rb">${EMO.map(([k,e,n])=>{const c=l.filter(x=>x.emoji===k).length;return `<button type="button" data-e="${k}" aria-pressed="${!!me&&me.emoji===k}" aria-label="${n}${c?", "+c:""}"><span aria-hidden="true">${e}</span>${c||""}</button>`}).join("")}</div>${rxMsg&&rxMsg[0]===t?`<p role="status">${rxMsg[1]}</p>`:who?`<p>${esc(who)}</p>`:""}</div>`;};
+const rxDraw=t=>document.querySelectorAll("[data-rx]").forEach(b=>{if(b.dataset.rx===t){const f=b.contains(document.activeElement)?document.activeElement.dataset.e:null;const d=document.createElement("div");d.innerHTML=rxBar(t);const n=d.firstElementChild;b.replaceWith(n);if(f)n.querySelector(`[data-e=${f}]`).focus({preventScroll:true});}});
+document.addEventListener("click",async e=>{const b=e.target.closest(".rx button");if(!b||rxBusy)return;const t=b.closest("[data-rx]").dataset.rx,k=b.dataset.e,m=mine();
+  if(dbState!=="ok"||!m||m.status!=="approved"){rxMsg=[t,dbState==="ok"?"You can react once an admin approves your driver.":'<a href="#me" data-close>Log in</a> to react.'];rxDraw(t);return;}
+  rxBusy=true;rxMsg=null;const old=reacts,cur=reacts.find(x=>x.user_id===myId&&x.target===t),off=cur&&cur.emoji===k;
+  reacts=[...reacts.filter(x=>x!==cur),...(off?[]:[{user_id:myId,target:t,emoji:k}])];rxDraw(t);
+  let error;try{({error}=off?await sb.from("reactions").delete().eq("user_id",myId).eq("target",t):await sb.from("reactions").upsert({user_id:myId,target:t,emoji:k},{onConflict:"user_id,target"}));}catch(x){error=x;}
+  if(error){reacts=old;rxMsg=[t,"That didn't save. Try again."];rxDraw(t);}rxBusy=false;});
+
 /* round dialog */
 const dlg=$("dlg");let openR=null;
 const resTable=s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dnf=s.dnf||[];return `<div><h3 style="margin-bottom:6px">${s.type==="sprint"?"Sprint":"Race"}</h3><div class="scroll"><table><thead><tr><th>Pos</th><th>Driver</th><th class="hide-s">Team</th><th class="n">Pts</th></tr></thead><tbody>${s.order.map(([d,t],i)=>{const out=dnf.includes(d);let p=out?0:(tbl[i]||0);const fl=s.type!=="sprint"&&s.fl===d;if(fl&&!out&&i<10)p++;return `<tr${out?' class="out"':''}><td class="pos">${i+1}</td><td><span class="dot" style="background:${TEAMS[t]||"#555"}"></span>${esc(d)}${fl?'<span class="tag sp">Fastest lap</span>':''}${out?`<span class="tag">${(s.dsq||[]).includes(d)?"DSQ":"DNF"}</span>`:''}${s.pen&&s.pen[d]?`<span class="tag new">+${s.pen[d]}s</span>`:''}</td><td class="hide-s">${esc(t)}</td><td class="n pts">${p}</td></tr>`}).join("")}</tbody></table></div>${s.pen?active.flatMap(x=>pensOf(x).filter(p=>isPen(x)&&hits(x,p,s)).map(p=>`<p class="note"><b style="color:var(--gold)">Stewards' decision:</b> ${esc(p.driver)}, ${esc(p.text)}. ${esc(effText(effect(x,p,active)))}. <a href="#fia" data-close>Read it</a></p>`)).join(""):""}${s.note?`<p class="note">${esc(s.note)}</p>`:""}</div>`};
@@ -736,7 +754,7 @@ const renderDlg=()=>{if(openR==null)return;const [r,n,c,sp]=CAL.find(x=>x[0]===o
   $("dlgK").textContent=`Round ${r} · ${c}${sp?" · Sprint weekend":""}`;$("dlgT").textContent=n;
   let h="";
   if(done.has(r)){const ss=[...HISTORY,...SESS].filter(x=>x.round===r),hl=HIGHLIGHTS[r];
-    if(ss.length)h+=ss.map(resTable).join("");
+    if(ss.length)h+=ss.map(resTable).join("")+`<div><h3 style="font-size:20px">What did you think of this race?</h3>${rxBar("r:"+r)}</div>`;
     else if(hl){h+=`<div class="hl">${[["Winner",hl.winner],["Fastest lap",hl.fl],["Biggest gain",hl.gain]].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>${hl.note?`<p class="msg">${esc(hl.note)}</p>`:""}<p class="msg">The full classification for this round hasn't been added yet.</p>`;}
     else h+=`<p class="msg">Results for this round haven't been added yet.</p>`;
   }else{
@@ -1089,12 +1107,13 @@ const route=()=>{const st=/^#stop-emails-([0-9a-f-]{36})$/i.exec(location.hash);
 window.addEventListener("hashchange",route);route();
 /* connect to Supabase (logins, profiles, votes) */
 const SB_URL="https://ytzehevumegkapstjgou.supabase.co",SB_KEY="sb_publishable__J_686BCBSnagFqRvlOTQA_xDSKDal_";
-const load=async()=>{const [m,v,n,ru,tt]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50),sb.from("rulings").select("id,incident_id,round,session,lap,drivers,outcome,severity,penalties,reason,created_at").order("created_at",{ascending:false}).limit(200),sb.from("time_trials").select("id,user_id,driver,track,time_ms,status,ai_level,note,shot_path,created_at,decided_at").order("created_at",{ascending:false}).limit(1000)]);
+const load=async()=>{const [m,v,n,ru,tt,rx]=await Promise.all([sb.from("members").select("user_id,driver,status,created_at"),sb.from("votes").select("user_id,round,status"),sb.from("news").select("id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(50),sb.from("rulings").select("id,incident_id,round,session,lap,drivers,outcome,severity,penalties,reason,created_at").order("created_at",{ascending:false}).limit(200),sb.from("time_trials").select("id,user_id,driver,track,time_ms,status,ai_level,note,shot_path,created_at,decided_at").order("created_at",{ascending:false}).limit(1000),sb.from("reactions").select("user_id,target,emoji").order("created_at",{ascending:false}).limit(1000)]);
   if(m.error||v.error)throw m.error||v.error;
   const map={};(m.data||[]).forEach(x=>{if(ROSTER.includes(x.driver)&&["pending","approved","blocked"].includes(x.status))map[x.user_id]={id:x.user_id,driver:x.driver,status:x.status,at:x.created_at,votes:{}}});
   (v.data||[]).forEach(x=>{const mm=map[x.user_id];if(mm&&(x.status==="in"||x.status==="out"))mm.votes[+x.round]=x.status});
   allMembers=Object.values(map);members=allMembers.filter(x=>x.status!=="blocked");
   dbNews=n.error?[]:(n.data||[]);
+  if(!rx.error&&!rxBusy)reacts=rx.data||[];
   if(!tt.error){trials=tt.data||[];try{localStorage.setItem("naf1-tt",JSON.stringify(trials.filter(x=>x.status==="approved").map(({driver,track,time_ms,status,ai_level})=>({driver,track,time_ms,status,ai_level}))));}catch(e){}}
   if(!ru.error){rulings=ru.data||[];syncRulings();}else renderGrid();
   isAdmin=false;contacts={};mailOff=null;
@@ -1128,11 +1147,11 @@ const raceDay=r=>FIRST+(r-9)*7*864e5;
 function renderNews(){const ch=rulings.filter(x=>isPen(x)&&!WRITTEN_UP.includes(x.id)).flatMap(x=>pensOf(x).map(p=>({x,p,e:effOf(x,p)}))).filter(c=>c.e&&(c.e.k==="moved"||c.e.k==="points"));
   const auto=ch.map(({x,p,e})=>{const R=CAL[p.round-1][1],gap=drv[dList[0]]-drv[dList[1]],sp=e.sprint?" sprint":"";
     return [`FIA decision · Round ${p.round}`,e.k==="points"?`${p.driver} loses ${p.amount} championship points`:e.out?`${p.driver} disqualified in ${R}${sp}`:e.from===1&&e.win?`${p.driver} loses the ${R}${sp} win`:`${p.driver} penalised in ${R}${sp}`,
-     `${e.k==="points"?`The stewards have deducted ${p.amount} points from ${p.driver}, who goes from ${e.from} to ${e.to} in the championship.`:`The stewards' decision for ${p.driver}: ${p.text.toLowerCase()}. ${e.out?`${p.driver} had finished P${e.from} and loses all ${e.pa} points.`:`${p.driver} goes from P${e.from} to P${e.to} and scores ${e.pb} points instead of ${e.pa}.`}${e.win?` ${e.win} takes the win.`:""}`}\n\nAfter the update, ${dList[0]} leads the championship by ${gap} points. The full decision is on the FIA page.`,x.created_at];});
+     `${e.k==="points"?`The stewards have deducted ${p.amount} points from ${p.driver}, who goes from ${e.from} to ${e.to} in the championship.`:`The stewards' decision for ${p.driver}: ${p.text.toLowerCase()}. ${e.out?`${p.driver} had finished P${e.from} and loses all ${e.pa} points.`:`${p.driver} goes from P${e.from} to P${e.to} and scores ${e.pb} points instead of ${e.pa}.`}${e.win?` ${e.win} takes the win.`:""}`}\n\nAfter the update, ${dList[0]} leads the championship by ${gap} points. The full decision is on the FIA page.`,x.created_at,`f:${x.id}:${p.driver}`];});
   const note=(k,t)=>{const w=new Date(t).getTime(),o=ch.filter(({x,p})=>w<new Date(x.created_at)&&w>=raceDay(p.round));
     return o.length?`<p class="msg">Written before the stewards' decision on ${esc([...new Set(o.map(c=>`${c.p.driver} (${rName(+c.p.round)})`))].join(", "))}. Results and points have changed since.</p>`:"";};
-  const all=[...auto,...dbNews.map(x=>[x.kind,x.title,x.body,x.created_at]),...NEWS].sort((a,b)=>new Date(b[3])-new Date(a[3]));
-  $("newsList").innerHTML=all.map(([k,h,b,t])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3>${note(k,t)}<p>${esc(b)}</p></article>`).join("");
+  const all=[...auto,...dbNews.map(x=>[x.kind,x.title,x.body,x.created_at,"n:"+x.id]),...NEWS.map(x=>[...x.slice(0,4),"s:"+x[3]])].sort((a,b)=>new Date(b[3])-new Date(a[3]));
+  $("newsList").innerHTML=all.map(([k,h,b,t,id])=>`<article class="story"><small>${esc(k)}</small><h3>${esc(h)}</h3>${note(k,t)}<p>${esc(b)}</p>${rxBar(id)}</article>`).join("");
   const l=$("latest");if(l)l.textContent=all[0][1];}
 renderNews();
 }
