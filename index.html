@@ -227,6 +227,7 @@ input.file{padding:10px 12px;height:auto}
 .rows.why div span:first-child{overflow-wrap:anywhere}
 .ovh{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em 3.4em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
 .ovh small{display:block;color:var(--mute);font-size:13px}.ovh .bar i{background:var(--gold)}.ovh>:nth-last-child(-n+2){text-align:right}
+.how{margin-top:16px}.how>p{max-width:70ch}.how .ovcols p,.how li{color:#cdd1db}.how .ovcols p{margin:0}.how ul{margin:0;padding-left:1.2em}.how li+li{margin-top:6px}.rows.why div>span:last-child{flex:none}.how .ovcols{display:block;columns:3 280px;column-gap:32px}.how .ovcols>div{break-inside:avoid;padding-bottom:22px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -234,7 +235,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#fia">FIA<span class="bdg" id="fiaBdg" hidden></span></a><a href="#grid">Grid</a><a href="#rules">Rules</a><a href="#news">News</a><a href="#admin" id="navAdmin" hidden>Admin</a></div></div></nav>
+<nav><div class="wrap"><a class="logo" href="#home">NA<b>F1</b></a><div class="links"><a href="#home">Home</a><a href="#me">My driver</a><a href="#standings">Standings</a><a href="#calendar">Calendar</a><a href="#fia">FIA<span class="bdg" id="fiaBdg" hidden></span></a><a href="#grid">Power rankings</a><a href="#rules">Rules</a><a href="#news">News</a><a href="#admin" id="navAdmin" hidden>Admin</a></div></div></nav>
 
 <header class="hero band page" id="home"><div class="wrap">
   <div class="top">
@@ -255,6 +256,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <a class="go-card" href="#calendar"><b>Calendar</b><span>Results and attendance votes</span></a>
     <a class="go-card" href="#me"><b>My driver</b><span>Your position and next races</span></a>
     <a class="go-card" href="#standings"><b>Standings</b><span>Drivers and constructors</span></a>
+    <a class="go-card" href="#power-rankings"><b>Power rankings</b><span>Every driver's overall and class</span></a>
     <a class="go-card" href="#fia"><b>FIA</b><span>Report an incident, see decisions</span></a>
     <a class="go-card" href="#news"><b>Paddock Journal</b><span id="latest">Latest news</span></a>
   </div>
@@ -291,13 +293,26 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <dialog id="caseDlg" aria-labelledby="caseT"><div class="dlg-h"><div><small id="caseK" style="color:var(--mute)"></small><h2 id="caseT"></h2></div><button class="x" id="caseX" aria-label="Close">×</button></div><div class="dlg-b" id="caseB"></div></dialog>
 
 <section class="band page" id="grid"><div class="wrap">
-  <div class="sec-head"><h2>The grid</h2><p>Line-ups for the second half of the season, with every driver's overall. Tap a driver to see how he got there.</p></div>
+  <div class="sec-head"><h2>Power rankings</h2><p>Every team's line-up with each driver's overall. Tap a driver to see how he got there. <a href="#how-rankings" data-ovx>How it works</a></p></div>
   <div class="teams" id="teams"></div>
   <div class="mecard" style="margin-top:16px"><h3>Overall ranking</h3><div id="ovRank"></div></div>
   <div class="rules" style="margin-top:16px">
     <div class="rule"><h3>Reserve drivers</h3><p id="reserves"></p></div>
     <div class="rule"><h3>Driver changes</h3><p id="moves"></p></div>
   </div>
+  <div class="mecard how" id="howRank"><h3>How power rankings work</h3>
+    <p>Your overall is one number that shows how strong you are right now. It's your <b>average points per race you start</b>, plus or minus your <b>conduct score</b> for clean driving and turning up.</p>
+    <p class="warnbox" id="howEx"></p>
+    <div class="ovcols">
+      <div><h4>What moves your overall</h4><div class="rows why" id="howMoves"></div></div>
+      <div><h4>The five classes</h4><div class="rows why" id="howCls"></div></div>
+      <div><h4>When it changes</h4><ul><li><b>After every race,</b> when the results go on the website.</li><li><b>When the stewards decide a case.</b> Only the driver at fault loses points. If a decision is withdrawn, the points come back.</li></ul></div>
+      <div><h4>What doesn't change it</h4><ul><li>Missing a race, if you vote "out" or tell an admin before it starts.</li><li>Sprint results. They still count for the championship.</li><li>Rounds 1 to 3, because we don't have their full results.</li></ul></div>
+      <div><h4>Why did I score points and still go down?</h4><p>Because it's an average. If your average is 12 and you score 8, that race pulls you down. Beat your own average and you go up.</p></div>
+      <div><h4>Why is he above me with fewer championship points?</h4><p>The championship adds up all your points. The power rankings show how much you score each time you race, so a driver who joined late can still be near the top.</p></div>
+      <div><h4>How to climb</h4><ul><li>Finish the race. A DNF counts as 0 points.</li><li>Keep it clean. One severe penalty wipes out ten clean finishes.</li><li>Turn up, or say you can't before the start.</li></ul></div>
+      <div><h4>Good to know</h4><p>With only a few races, your overall moves a lot. The more you race, the steadier it gets. Clean finishes count from Round 11 and no-shows from Round 12.</p></div>
+    </div></div>
 </div></section>
 
 <section class="band page" id="rules" style="background:var(--navy)"><div class="wrap">
@@ -311,7 +326,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="rule"><h3>Disconnections and AI</h3><p>If the AI drives your car for most of the race, you are classified DNF with no points, and the drivers behind you move up. There is no penalty unless it was done on purpose.</p></div>
     <div class="rule"><h3>Finishing the race</h3><p>You must take the chequered flag to score. If you crash or retire and do not cross the line, you are classified DNF with no points, even if the game gives you a finishing position. The only exception is a disconnection (see above).</p></div>
     <div class="rule"><h3>Incidents and penalties</h3><p>Report incidents on the <a href="#fia">FIA page</a> with the drivers involved and a video. A steward reviews each report, and any penalty is published on the home page. Time penalties, points deductions and disqualifications update the results and both championships as soon as they are published.</p></div>
-    <div class="rule"><h3>Driver overall</h3><p>Your overall is your average points per race started, from Round 4 on, plus or minus your conduct score for clean driving and turning up. It updates after every race and every stewards' decision.</p><div class="ptab" id="ptOvr"></div><p>Your overall puts you in one of five classes:</p><div class="ptab" id="ptCls"></div><p>Missing a race costs nothing if you vote "out" or tell an admin before it starts. From Round 12, not turning up without notice lowers your overall. Sprint points don't count. Clean finishes count from Round 11, when incident reports opened.</p></div>
+    <div class="rule"><h3>Power rankings</h3><p>Every driver has an overall based on race results, clean driving and turning up. It updates after every race. <a href="#how-rankings">See how it works</a></p></div>
     <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
     <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
   </div>
@@ -636,7 +651,7 @@ const calcOvr=()=>{OV={};const races=[...HISTORY,...SESS].filter(x=>x.type==="ra
       if(!n){h.after=now;h.rows=acts;return;}
       now=r1(tot/n+cond);h.after=now;
       h.rows=[...(start?[[`${h.res}, ${pts} point${pts===1?"":"s"}`,r1(now-(h.before??0)-c)]]:[]),...acts];});
-    OV[d]={v:now,n,hist,avg:n?r1(tot/n):null,cond:r1(cond)};});
+    OV[d]={v:now,n,tot,hist,avg:n?r1(tot/n):null,cond:r1(cond)};});
   ovList=ROSTER.filter(d=>OV[d]&&OV[d].v!=null).sort((a,b)=>OV[b].v-OV[a].v||OV[b].n-OV[a].n||a.localeCompare(b));};
 const lastCh=d=>{const h=OV[d].hist.at(-1);return h&&h.before!=null&&h.after!=null?r1(h.after-h.before):null;};
 const clOf=v=>CLASSES.findIndex(c=>Math.max(0,v)>=c[1]),clRange=i=>i===0?`${CLASSES[0][1]} or more`:i===CLASSES.length-1?`under ${CLASSES[i-1][1]}`:`${CLASSES[i][1].toFixed(1)} to ${(CLASSES[i-1][1]-.1).toFixed(1)}`;
@@ -649,18 +664,19 @@ const ovProfile=d=>{const o=OV[d],h=o.hist.at(-1),rk=ovList.indexOf(d)+1,c=lastC
   return `<div class="ovtop"><div class="big">${show(o.v)}</div><div class="ovsum"><span>${clTag(clOf(o.v))}</span><b>${rk?`${rk===1?"Best":"#"+rk} of ${ovList.length} drivers`:"Overall"}</b><span>${c==null?"":c===0?'<span class="flat">No change after the last race</span>':`<span class="${cls(c)}">${sg(c)}</span> after ${esc(h.n)}`}</span>${clOf(o.v)?`<span class="msg">${r1(CLASSES[clOf(o.v)-1][1]-Math.max(0,o.v)).toFixed(1)} more to reach ${CLASSES[clOf(o.v)-1][0]}</span>`:""}</div></div>
    <div class="ovcols"><div><h4>${c==null&&h.start?"First rating":"What changed"} · R${h.r} ${esc(h.n)}</h4><div class="rows why">${h.rows.length?h.rows.map(([t,v])=>`<div><span>${esc(t)}</span><span class="${cls(v)}">${sg(v)}</span></div>`).join(""):"<div><span>Did not race, so nothing changed</span><span>±0.0</span></div>"}${h.before!=null?`<div><span>Overall</span><span>${show(h.before)} → ${show(h.after)}</span></div>`:""}</div>
     <h4 style="margin-top:18px">How it adds up</h4><div class="rows why"><div><span>Average points over ${o.n} race${o.n===1?"":"s"}</span><span>${o.avg.toFixed(1)}</span></div><div><span>Clean driving and attendance</span><span class="${cls(o.cond)}">${sg(o.cond)}</span></div></div>
-    <p class="msg" style="margin-top:10px">${o.n<3?`Only ${o.n} race${o.n===1?"":"s"} so far, so it will move a lot. `:""}${h.rows.some(x=>x[1]<0&&h.start&&x===h.rows[0])?"A result below your average pulls it down. ":""}<a href="#rules" data-ovx>How the overall works</a></p></div>
+    <p class="msg" style="margin-top:10px">${o.n<3?`Only ${o.n} race${o.n===1?"":"s"} so far, so it will move a lot. `:""}${h.rows.some(x=>x[1]<0&&h.start&&x===h.rows[0])?"A result below your average pulls it down. ":""}<a href="#how-rankings" data-ovx>How power rankings work</a></p></div>
     <div><h4>Race by race</h4>${o.hist.slice(o.hist.findIndex(x=>x.start)).map(x=>`<div class="ovh"><span>R${x.r} ${esc(x.n)}<small>${esc(x.res)}${x.start&&x.res!=="Outside the points"&&x.res!=="DNF"&&x.res!=="DSQ"?`, ${x.pts} pts`:""}</small></span><span class="bar"><i style="width:${Math.max(0,(x.after||0)/max*100)}%"></i></span><b>${x.after==null?"–":show(x.after)}</b><span class="${x.before==null||x.after==null?"flat":cls(r1(x.after-x.before))}">${x.before==null||x.after==null?"":sg(r1(x.after-x.before))}</span></div>`).join("")}</div></div>`;};
 const ovd=$("ovDlg");let openO=null;
 const renderOvDlg=()=>{if(!openO)return;$("ovK").textContent=`${curTeam[openO]} · ${drv[openO]||0} championship points`;$("ovT").textContent=openO;$("ovB").innerHTML=ovProfile(openO);};
 const renderGrid=()=>{calcOvr();
   $("teams").innerHTML=GRID.map(([t,ds])=>`<div class="team"><h3><span class="dot" style="background:${TEAMS[t]}"></span>${esc(t)}</h3><ul>${ds.map(d=>d?`<li>${drvBtn(d,`${drv[d]} pts${ovMove(d)?" · "+ovMove(d):""}`)}</li>`:`<li class="vac"><span>Seat open</span><span></span></li>`).join("")}</ul></div>`).join("");
   $("ovRank").innerHTML=CLASSES.map((c,k)=>{const ds=ovList.filter(d=>clOf(OV[d].v)===k);
-    return `<div class="clsec"><header>${clTag(k)}<small>${clRange(k)}</small></header><div class="ovrank">${ds.map(d=>drvBtn(d,ovMove(d)||`${OV[d].n} races`,`<span class="rk">${ovList.indexOf(d)+1}</span>`)).join("")||'<p class="msg">Nobody here yet</p>'}</div></div>`;}).join("");renderOvDlg();};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(b){openO=b.dataset.ov;renderOvDlg();ovd.showModal();$("ovB").parentNode.scrollTop=0;}if(e.target.closest("[data-ovx]")||e.target===ovd||e.target.id==="ovX")ovd.close();});
+    return `<div class="clsec"><header>${clTag(k)}<small>${clRange(k)}</small></header><div class="ovrank">${ds.map(d=>drvBtn(d,ovMove(d)||`${OV[d].n} races`,`<span class="rk">${ovList.indexOf(d)+1}</span>`)).join("")||'<p class="msg">Nobody here yet</p>'}</div></div>`;}).join("");
+  const e=ovList[0],o=OV[e];$("howEx").innerHTML=`<b>Example:</b> ${esc(e)} has scored ${o.tot} points in ${o.n} races, an average of ${o.avg.toFixed(1)}. His conduct score is ${sg(o.cond)}, so his overall is <b>${show(o.v)}</b>.`;renderOvDlg();};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ov]");if(b){openO=b.dataset.ov;renderOvDlg();ovd.showModal();$("ovB").parentNode.scrollTop=0;}if(e.target.closest("[data-ovx]")&&location.hash==="#how-rankings")setTimeout(()=>$("howRank").scrollIntoView());if(e.target.closest("[data-ovx]")||e.target===ovd||e.target.id==="ovX")ovd.close();});
 ovd.addEventListener("close",()=>{openO=null});
-$("ptOvr").innerHTML=[["Clean finish",sg(OVR.clean)],["Warning",sg(-OVR.warn)],["No-show without notice",sg(-OVR.noshow)],...Object.entries(OVR.sev).map(([k,v])=>[k+" penalty",sg(-v)])].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
-$("ptCls").innerHTML=CLASSES.map((c,i)=>`<span>${c[0]} <b>${clRange(i)}</b></span>`).join("");
+$("howMoves").innerHTML=[["Score more than your average","Up",1],["Score less than your average, or DNF","Down",-1],["Fastest lap, if you finish in the top 10","+1 point",1],["Clean finish",sg(OVR.clean),1],["Stewards' warning",sg(-OVR.warn),-1],["No-show without notice",sg(-OVR.noshow),-1],...Object.entries(OVR.sev).map(([k,v])=>[k+" penalty",sg(-v),-1])].map(([k,v,c])=>`<div><span>${k}</span><span class="${cls(c)}">${v}</span></div>`).join("");
+$("howCls").innerHTML=CLASSES.map((c,i)=>`<div><span>${clTag(i)}</span><span>${clRange(i)}</span></div>`).join("");
 /* a decision was published, changed or withdrawn: redo every number on the site */
 const syncRulings=()=>{const slim=rulings.filter(isPen).map(x=>({id:x.id,round:x.round,session:x.session,outcome:x.outcome,penalties:pensOf(x)})).sort((a,b)=>a.id-b.id);
   try{localStorage.setItem("naf1-rulings",JSON.stringify(slim));}catch(e){}
@@ -980,11 +996,11 @@ $("caseB").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id
 /* pages */
 const PAGES=["home","me","standings","calendar","fia","grid","rules","news","admin"];
 const route=()=>{if(location.hash==="#vote"){history.replaceState(null,"",location.pathname+location.search+"#home");route();openNext();return;}
-  const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+  const how=location.hash==="#how-rankings",h=how||location.hash==="#power-rankings"?"grid":location.hash.slice(1),p=PAGES.includes(h)?h:"home";
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
   document.querySelectorAll(".links a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const on=document.querySelector(".links a[aria-current]"),ln=document.querySelector(".links");if(on)ln.scrollLeft=on.offsetLeft-ln.offsetLeft-(ln.clientWidth-on.offsetWidth)/2;
-  window.scrollTo(0,0);if(p==="home")draw();};
+  window.scrollTo(0,0);if(how)$("howRank").scrollIntoView();if(p==="home")draw();};
 window.addEventListener("hashchange",route);route();
 /* connect to Supabase (logins, profiles, votes) */
 const SB_URL="https://ytzehevumegkapstjgou.supabase.co",SB_KEY="sb_publishable__J_686BCBSnagFqRvlOTQA_xDSKDal_";
