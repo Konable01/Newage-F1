@@ -301,6 +301,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="two"><div class="fia"><div id="fiaForm"></div><div id="fiaMine" hidden></div></div>
   <div><h3 style="margin-bottom:12px">Decisions</h3><div class="fia" id="fiaList"></div></div></div></div>
 </div></section>
+<dialog id="mailDlg" aria-labelledby="mailT"><div class="dlg-h"><h2 id="mailT">League emails</h2><button class="x" id="mailX" aria-label="Close">×</button></div><div class="dlg-b"><p id="mailP" role="status" style="margin:0"></p><div class="btns"><button class="btn go" id="mailStop" type="button">Stop the emails</button></div></div></dialog>
 <dialog id="ovDlg" aria-labelledby="ovT"><div class="dlg-h"><div><small id="ovK" style="color:var(--mute)"></small><h2 id="ovT"></h2></div><button class="x" id="ovX" aria-label="Close">×</button></div><div class="dlg-b" id="ovB"></div></dialog>
 <dialog id="caseDlg" aria-labelledby="caseT"><div class="dlg-h"><div><small id="caseK" style="color:var(--mute)"></small><h2 id="caseT"></h2></div><button class="x" id="caseX" aria-label="Close">×</button></div><div class="dlg-b" id="caseB"></div></dialog>
 
@@ -793,9 +794,16 @@ const renderMe=()=>{const box=$("meBox");
       <div><span>Rounds you've confirmed</span><span>${att}</span></div>
     </div></div>
     <div class="mecard"><h3>Your next races</h3><div class="rows" style="margin-top:8px">${nextRs.map(([r,n])=>{const v=(m.votes||{})[r];return `<div><span>R${r} ${esc(n)} · ${esc(DATES[r]||"")}</span><span>${v==="in"?"Racing":v==="out"?"Out":`<button class="btn" data-open="${r}" style="min-height:36px">Vote</button>`}</span></div>`}).join("")}</div>
-    <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p><p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div></div>
+    <p class="msg" style="margin-top:12px">Tap any round in the calendar to change your answer.</p>${mailRow()}<p class="msg" style="margin-top:8px">Logged in as ${esc(myEmail)} · <button class="btn" id="lgOut" style="min-height:36px">Log out</button></p></div></div>
     <div class="mecard" style="margin-top:16px"><h3>Your overall</h3>${ovProfile(d)}</div>`;};
 /* ===== time trials (My driver tab) ===== */
+/* league emails: on/off in My driver, and the private "stop" link in every email (#stop-emails-<token>) */
+let mailOff=null,mailTok=null;
+const mailRow=()=>mailOff==null?"":`<p class="msg" style="margin-top:12px">Email reminders to vote and on race day: <b style="color:var(--ink)">${mailOff?"off":"on"}</b> · <button class="btn" type="button" id="mailTgl" style="min-height:36px">Turn ${mailOff?"on":"off"}</button></p>`;
+const askStop=t=>{mailTok=t;$("mailP").textContent="You'll stop getting the voting reminder and the race-day email. You can turn them back on in My driver.";$("mailStop").hidden=false;$("mailStop").disabled=false;if(!$("mailDlg").open)$("mailDlg").showModal();};
+$("mailX").addEventListener("click",()=>$("mailDlg").close());
+$("mailStop").addEventListener("click",async()=>{$("mailStop").disabled=true;let ok=false;try{ok=(await fetch(SB_URL+"/functions/v1/league-mail?stop="+encodeURIComponent(mailTok),{method:"POST"})).ok;}catch(e){}
+  $("mailP").textContent=ok?"Done. You won't get any more league emails.":"That didn't work. Try again, or turn them off in My driver.";$("mailStop").hidden=ok;$("mailStop").disabled=false;if(ok&&myId)load().then(renderAll,()=>{});});
 let meTab="me",ttKey=null,ttQKey=null,ttSeen=0,ttFresh=[];try{ttSeen=+localStorage.getItem("naf1-tt-seen")||0;}catch(e){}
 const decided=x=>x.decided_at?new Date(x.decided_at).getTime():0;
 const ttSay=x=>x.status==="approved"?`<b>Your ${esc(x.track)} lap is approved.</b> ${lapT(x.time_ms)} matches AI level <b>${+x.ai_level}</b>.`:`<b>Your ${esc(x.track)} lap wasn't accepted.</b> ${esc(x.note||"")}. Fix it and send it again.`;
@@ -846,6 +854,7 @@ $("meBox").addEventListener("click",async e=>{
     const {error}=await sb.from("members").insert({user_id:myId,driver:d});
     if(error){e.target.disabled=false;$("clM").textContent=error.code==="23505"?"That driver already has a request or an account. If it's you, tell an admin.":"Couldn't save. Try again.";return;}
     await load();renderAll();}
+  if(e.target.id==="mailTgl"){e.target.disabled=true;const v=!mailOff,{error}=await sb.from("email_prefs").upsert({user_id:myId,opted_out:v},{onConflict:"user_id"});if(!error)mailOff=v;renderMe();return;}
   if(e.target.id==="lgOut"){await sb.auth.signOut();}
   const o=e.target.closest("[data-open]");if(o){openR=+o.dataset.open;renderDlg();dlg.showModal();}
 });
@@ -1069,7 +1078,8 @@ $("caseB").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id
 
 /* pages */
 const PAGES=["home","me","standings","calendar","fia","grid","rules","news","admin"];
-const route=()=>{if(location.hash==="#vote"){history.replaceState(null,"",location.pathname+location.search+"#home");route();openNext();return;}
+const route=()=>{const st=/^#stop-emails-([0-9a-f-]{36})$/i.exec(location.hash);if(st){history.replaceState(null,"",location.pathname+location.search+"#home");route();askStop(st[1]);return;}
+  if(location.hash==="#vote"){history.replaceState(null,"",location.pathname+location.search+"#home");route();openNext();return;}
   if(location.hash==="#time-trials")meTab="tt";
   const how=location.hash==="#how-rankings",h=location.hash==="#time-trials"?"me":how||location.hash==="#power-rankings"?"grid":location.hash.slice(1),p=PAGES.includes(h)?h:"home";
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id===p));
@@ -1087,7 +1097,8 @@ const load=async()=>{const [m,v,n,ru,tt]=await Promise.all([sb.from("members").s
   dbNews=n.error?[]:(n.data||[]);
   if(!tt.error){trials=tt.data||[];try{localStorage.setItem("naf1-tt",JSON.stringify(trials.filter(x=>x.status==="approved").map(({driver,track,time_ms,status,ai_level})=>({driver,track,time_ms,status,ai_level}))));}catch(e){}}
   if(!ru.error){rulings=ru.data||[];syncRulings();}else renderGrid();
-  isAdmin=false;contacts={};
+  isAdmin=false;contacts={};mailOff=null;
+  if(myId){const ep=await sb.from("email_prefs").select("opted_out").eq("user_id",myId);if(!ep.error)mailOff=!!(ep.data&&ep.data[0]&&ep.data[0].opted_out);}
   if(!myId){isSteward=false;incidents=[];stewards=[];}
   else{const [st,inc]=await Promise.all([sb.from("stewards").select("user_id"),sb.from("incidents").select("*").order("created_at",{ascending:false}).limit(500)]);
     stewards=(st.data||[]).map(x=>x.user_id);if(!inc.error)incidents=inc.data||[];}
