@@ -229,6 +229,8 @@ button.rnd{position:relative;display:grid;grid-template-columns:minmax(0,1fr) au
 .rule p{margin:8px 0 0;color:var(--soft);max-width:62ch}
 #rules .rules{columns:2 360px;column-gap:56px;display:block}
 #rules .rule{background:none;padding:22px 0;border-top:1px solid var(--line);break-inside:avoid}
+#rules .rule ul{margin:8px 0 0;padding-left:18px;color:var(--soft);max-width:62ch}#rules .rule li{margin:4px 0}#rules .rule li b,#rules .rule p b{color:var(--ink);font-weight:600}
+#rules .rules-sub{margin-top:56px}
 .ptab{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
 .ptab span{background:var(--lift);padding:5px 10px;font-size:15px;white-space:nowrap}
 .ptab span b{font:800 16px var(--disp);font-stretch:87%;margin-left:4px}
@@ -515,7 +517,7 @@ footer p{grid-column:1/-1;margin:0;max-width:80ch}
 </div></section>
 
 <section class="band page" id="rules"><div class="wrap">
-  <div class="sec-head"><h2>Rules</h2><p>The league's sporting rules. The full race regulations are being written up and will be added here.</p></div>
+  <div class="sec-head"><h2>Rules</h2><p>The league's sporting rules. How to race is under Race regulations below.</p></div>
   <div class="rules">
     <div class="rule"><h3>Race points</h3><p>Top 10 score. One extra point for fastest lap if the driver finishes in the top 10.</p><div class="ptab" id="ptRace"></div></div>
     <div class="rule"><h3>Sprint points</h3><p>Top 8 score on sprint weekends: Zandvoort, Imola, Brazil and Lusail.</p><div class="ptab" id="ptSprint"></div></div>
@@ -528,6 +530,19 @@ footer p{grid-column:1/-1;margin:0;max-width:80ch}
     <div class="rule"><h3>Power rankings</h3><p>Every driver has an overall based on race results, clean driving and turning up. It updates after every race. <a href="#how-rankings">See how it works</a></p></div>
     <div class="rule"><h3>Attendance</h3><p>Confirm through the poll in the Announcements group before each round, so reserves can be called up in time.</p></div>
     <div class="rule"><h3>Where to talk</h3><p>Announcements is for official news, standings and polls. The Paddock group is for everything else.</p></div>
+  </div>
+  <div class="sec-head rules-sub"><h2>Race regulations</h2><p>How to race, and what the stewards look at when they judge an incident.</p></div>
+  <div class="rules">
+    <div class="rule"><h3>Racing room</h3><p>If a rival's front wheels are alongside you by the braking zone, leave at least one car's width. Never squeeze a car into the wall or onto the grass.</p></div>
+    <div class="rule"><h3>Defending</h3><ul><li>One defensive move, then back to the racing line.</li><li>No moving under braking: commit to your line early.</li><li>No weaving, and no brake-testing.</li><li>A late lunge must still make the corner. If you can't make the corner, it's a divebomb.</li></ul></div>
+    <div class="rule"><h3>Track limits and passing off track</h3><ul><li>Pass within the track limits unless you were forced off.</li><li>If you pass off track, give the place back straight away, or expect a 5 to 10 second penalty.</li><li>No gain, no penalty.</li><li>If the game gives you a penalty for avoiding a crash, clip it and report it on the <a href="#fia">FIA page</a>. The stewards can remove it.</li></ul></div>
+    <div class="rule"><h3>Safety car restarts</h3><ul><li>The safety car turns its lights off one lap before the restart. From then on the leader sets the pace.</li><li>No full throttle until the safety car is in the pit lane.</li><li>Stay in single file, within 10 car lengths of the car ahead. No weaving or brake-checking.</li><li>The leader must keep a steady pace: no sudden accelerating and braking.</li><li>No overtaking until you cross the start/finish line, unless the car ahead is off track, damaged or slowing with a problem. If the game penalises you for that, keep racing and send the clip.</li><li>Jumping the restart gets a time penalty. An unsafe leader can get a warning or a penalty.</li></ul></div>
+    <div class="rule"><h3>Penalty guide</h3><p>What the stewards usually give. Repeat offences and deliberate moves are punished harder.</p><ul><li><b>Light contact</b>, no place lost: warning. A second time: 5 seconds.</li><li><b>Avoidable contact</b> that causes a spin or damage: 5 seconds or more.</li><li><b>Divebomb</b> that causes contact: 5 seconds or more. Deliberate: disqualified.</li><li><b>Unsafe rejoin</b> after an off or a spin: 10 seconds. If it causes a crash: disqualified.</li><li><b>Blocking a fast lap in qualifying</b>: grid drop or qualifying ban. Repeat: start from the back.</li><li><b>Weaving or moving under braking</b>: 5 seconds or more. Deliberate: race ban.</li><li><b>Not serving a penalty</b> the game gave you: disqualified.</li><li><b>Rage quitting</b> mid-race: points deduction and start from the back next race.</li></ul></div>
+    <div class="rule"><h3>How stewards decide</h3><p>Every case is judged on video. The stewards weigh:</p><ul><li><b>Intent:</b> was it a reaction or planned?</li><li><b>Outcome:</b> was another driver forced off or taken out?</li><li><b>History:</b> has the driver done this before?</li><li><b>Conditions:</b> wet track, pit exit, safety car.</li></ul></div>
+    <div class="rule"><h3>Race settings</h3><ul><li>Manual gearbox only.</li><li>Parc fermé on.</li><li>Safety car and red flags on.</li><li>Weather: real F1 weather on real F1 race weekends, random otherwise.</li><li>The lobby is not restarted unless many drivers drop out or the lobby fails. Start times are already late.</li></ul></div>
+    <div class="rule"><h3>Missing a race</h3><ul><li>Can't make it? Vote "out" in the poll, or tell an admin at least 24 hours before the start, so a reserve can take your seat.</li><li>Valid reasons include technical problems, emergencies and planned absences, but you must say so before the race.</li><li>Miss 3 races in a row without notice and you lose your seat. Admins can decide case by case.</li></ul></div>
+    <div class="rule"><h3>Reserves</h3><ul><li>Reserves race under the same rules as full-time drivers.</li><li>Their points go to the team they drive for that day.</li><li>When a seat opens, admins look at attendance, pace and clean racing. To be considered: at least 2 races as a reserve, no major penalties, and you have said you want a full-time seat.</li><li>If no reserve is free, the team runs one car.</li></ul></div>
+    <div class="rule"><h3>Respect</h3><p>Everyone in the league is treated as an equal. Race hard, race clean, help each other, and respect the time the admins put in to run the league.</p></div>
   </div>
 </div></section>
 
