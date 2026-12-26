@@ -122,6 +122,27 @@ input.f:focus-visible,select:focus-visible,textarea.f:focus-visible{outline:2px 
 .sec-head p{margin:0;color:var(--soft);max-width:56ch}
 .more{font-weight:600;white-space:nowrap}
 
+/* badges and the Oracle of the week */
+.bdgs{display:inline-flex;gap:4px;margin-left:8px;vertical-align:-.12em}.bdgs:has(.cs){vertical-align:-.34em}.bdgs svg{width:auto;height:1.15em;display:block;min-height:22px}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:0 0 28px}
+.medals>div{display:flex;gap:14px;align-items:center;padding:12px 16px 12px 12px;background:var(--lift);border-radius:var(--r)}
+.medals svg{flex:none;width:52px;height:60px}.medals b{display:block;font:italic 800 18px/1.15 var(--disp);font-stretch:112%}.medals small{color:var(--soft);font-size:14px;line-height:1.3;display:block;margin-top:3px}
+.orc{position:relative;overflow:hidden;margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px clamp(18px,3vw,40px);align-items:center;padding:clamp(20px,2.4vw,32px) clamp(18px,2.6vw,36px);background:#0d3b44;border-radius:var(--r)}
+.orc>svg{width:clamp(76px,9vw,118px);height:auto}.orc small{display:block;color:#a8dfe6;font-size:15px}
+.orc .disp{display:block;font-size:clamp(32px,4.6vw,60px);font-weight:900;margin:2px 0 6px}
+.orc button.disp{background:none;border:0;padding:0;color:#fff;text-align:left;cursor:pointer}.orc button.disp:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.orc p{margin:0;color:#e3f5f7}.orc ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:330px}.orc li{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.35;color:#e3f5f7}.orc li svg{flex:none;width:28px;height:32px}
+.bdgs{align-items:center;gap:5px}.bdgs svg{height:1em;min-height:19px}.bdgs .ws{display:inline-flex;align-items:center}.bdgs .ws svg{height:1.2em;min-height:24px}.bdgs .ws i{font:800 13px/1 Barlow,sans-serif;font-stretch:100%;margin-left:2px;color:var(--soft)}
+.medals .wn{grid-column:1/-1;gap:18px;padding:16px 20px;background:#2b2e36;box-shadow:inset 0 0 0 1px #8d95a3}.medals .wn svg{width:70px;height:88px}.medals .wn b{font-size:clamp(20px,2.6vw,27px)}.medals .wn small{font-size:15px}
+.form5{display:flex;gap:6px;margin:10px 0 8px}.form5 span{flex:1;max-width:96px;text-align:center}.form5 b{display:grid;place-items:center;height:42px;border-radius:2px;font:italic 800 17px/1 var(--disp)}.form5 small{display:block;margin-top:5px;font-size:13px;line-height:1.2;color:var(--mute)}
+.f-w{background:var(--gold);color:#1a1405}.f-p{background:#cfd5e1;color:#14171f}.f-s{background:#1d6b41;color:#fff}.f-o{background:#45464d;color:#fff}.f-x{background:#a80d13;color:#fff}.f-n{background:transparent;box-shadow:inset 0 0 0 1px #45464d;color:var(--mute)}
+.fs{display:flex;gap:3px;margin-top:6px}.fs i{width:15px;height:6px;border-radius:1px;transform:skewX(var(--slant))}
+.fkey{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:14px;color:var(--mute)}.fkey span{display:inline-flex;align-items:center;gap:7px}.fkey i{width:15px;height:8px;border-radius:1px;transform:skewX(var(--slant))}
+.bdgs .cs svg{height:1.4em;min-height:27px}
+.medals .chp{grid-column:1/-1;position:relative;gap:22px;padding:22px 24px;background:linear-gradient(100deg,#5a3b00,#2a1c02 62%,#4a3000);box-shadow:inset 0 0 0 1px #d9a424,inset 0 4px 0 #ffd75e}
+.medals .chp svg{width:118px;height:109px}.medals .chp b{font-size:clamp(24px,3.4vw,38px);font-weight:900;font-stretch:125%;line-height:1.02;color:#ffe28a}.medals .chp small{font-size:16px;color:#f6e7bf;margin-top:6px}
+@media(max-width:480px){.medals .chp{gap:16px;padding:20px 16px}.medals .chp svg{width:96px;height:89px}}
+@media(max-width:820px){.orc{grid-template-columns:auto minmax(0,1fr)}.orc ul{grid-column:1/-1;max-width:none;border-top:1px solid #2b6570;padding-top:14px}}
 /* predictions */
 .pred{margin-top:16px;padding:clamp(20px,2.6vw,36px);background:var(--panel);border-radius:var(--r);scroll-margin-top:80px}
 .pred h2{font-size:clamp(26px,3.2vw,40px)}
@@ -440,6 +461,7 @@ footer p{grid-column:1/-1;margin:0;max-width:80ch}
   </div></header>
   <div class="in"><div class="wrap">
   <div class="next" id="nextBox"></div>
+  <section class="orc" id="oracle" aria-label="Oracle of the week" hidden></section>
   <section class="pred" id="predict" aria-labelledby="predH" hidden></section>
   <div id="homeTT" hidden></div>
   <div id="homeFia" hidden></div>
@@ -472,7 +494,7 @@ footer p{grid-column:1/-1;margin:0;max-width:80ch}
 <section class="band page" id="standings"><div class="wrap">
   <div class="sec-head"><h2>Championship</h2><p id="stdNote"></p></div>
   <div class="two">
-    <div><h3>Drivers</h3><div class="panel scroll"><table id="drv" class="lb"></table></div></div>
+    <div><h3>Drivers</h3><div class="panel scroll"><table id="drv" class="lb"></table></div><p class="fkey">Last five races: <span><i class="f-w"></i>Win</span><span><i class="f-p"></i>Podium</span><span><i class="f-s"></i>Points</span><span><i class="f-o"></i>No points</span><span><i class="f-x"></i>DNF or DSQ</span><span><i class="f-n"></i>Didn't race</span></p></div>
     <div><h3>Constructors</h3><div class="panel scroll"><table id="con" class="lb"></table></div>
     <p class="note">Constructor points stay with the team a driver scored them for, so a team's total can differ from its current drivers' points.</p></div>
   </div>
@@ -582,6 +604,8 @@ const GRID=[
 ];
 const NEW=["Mase","César","João"];
 const RESERVES=["Sorandom","Kcreator"];
+/* past league champions still racing: driver -> the seasons he won ("" while we don't have the season) */
+const CHAMPIONS={"Deezy":"","Micha":""};
 const LEFT={"Killa":"Mercedes","Archie":"Haas"};
 /* Official standings after Round 8 (Imola) */
 const BASE_DRV={"Ian":137,"Micha":129,"Konable":93,"Raichu":73,"Djaycee":71,"Silverbread":42,"Hillarius":42,"Freddy":31,"Edward":31,"Djeypix":29,"Tyrone":25,"Araújo":14,"Izzy":13,"Young Aaron":9,"Killa":7,"Nikkos":5,"Deezy":0,"Romero":0,"Archie":0,"Sorandom":0};
@@ -600,10 +624,11 @@ const FIRST=Date.UTC(2026,10,30), OVERRIDE={};
 const DATES={};for(let r=9;r<=16;r++){const d=new Date(FIRST+(r-9)*7*864e5);DATES[r]=OVERRIDE[r]||d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" · 22:30 UK";}
 /* What we know about rounds without full results */
 const HIGHLIGHTS={
+  1:{winner:"Micha"},2:{winner:"Micha"},3:{winner:"Tyrone"},
   6:{winner:"Konable",note:"Konable's first career win, on a risky strategy. Nikkos scored his first points."},
   8:{winner:"Silverbread",fl:"Silverbread · 1:18.625",gain:"Silverbread · +6",note:"Sprint weekend. Racing Bulls scored 42 points."}
 };
-const KNOWN_WINNERS={4:"Ian",5:"Ian",6:"Konable",7:"Raichu",8:"Silverbread"};
+const KNOWN_WINNERS={1:"Micha",2:"Micha",3:"Tyrone",4:"Ian",5:"Ian",6:"Konable",7:"Raichu",8:"Silverbread"};
 /* Past classifications (display only: already counted in the Round 8 standings).
    Team = the team the driver raced for that day. dnf = classified but scored 0. */
 const F="Ferrari",M="Mercedes",AM="Aston Martin",AU="Audi",RBR="Red Bull",VC="Racing Bulls",MC="McLaren",AL="Alpine",HA="Haas",CA="Cadillac";
@@ -694,6 +719,25 @@ const curTeam={};GRID.forEach(([t,ds])=>ds.forEach(d=>{if(d)curTeam[d]=t}));
 RESERVES.forEach(d=>curTeam[d]=curTeam[d]||"Reserve");
 Object.entries(LEFT).forEach(([d,t])=>curTeam[d]=curTeam[d]||t);
 
+/* ===== form: the last five main races, oldest first ===== */
+const formOf=d=>[...HISTORY,...SESS].filter(x=>x.type==="race").sort((a,b)=>a.round-b.round).slice(-5).map(x=>{const i=x.order.findIndex(o=>o[0]===d),n=CAL[x.round-1][1];
+  if(i<0)return (EXTRA_STARTS[x.round]||[]).includes(d)?{n,k:"o",l:"11+",t:"outside the points",p:0}:{n,k:"n",l:"–",t:"did not race",p:0};
+  if((x.dnf||[]).includes(d)){const q=(x.dsq||[]).includes(d);return {n,k:"x",l:q?"DSQ":"DNF",t:q?"disqualified":"did not finish",p:0};}
+  return {n,k:i===0?"w":i<3?"p":i<10?"s":"o",l:"P"+(i+1),t:"P"+(i+1),p:(sessPts(x)[d]||[0])[0]};});
+const formBar=d=>`<span class="fs" role="img" aria-label="Last five races: ${esc(formOf(d).map(f=>`${f.n} ${f.t}`).join(", "))}">${formOf(d).map(f=>`<i class="f-${f.k}"></i>`).join("")}</span>`;
+const formBox=d=>{const l=formOf(d);return `<div style="margin-bottom:28px"><h4>Form, last five races</h4><div class="form5">${l.map(f=>`<span><b class="f-${f.k}">${f.l}</b><small>${esc(f.n)}</small></span>`).join("")}</div><p class="msg">${l.reduce((a,f)=>a+f.p,0)} points in the last five races, sprints not counted.</p></div>`;};
+/* ===== badges: past champions, plus what the predictions produced (worked out in calcAwards) ===== */
+let AW={by:{}};
+const SH='<path d="M24 2 45 9v19c0 13-9 21-21 26C12 49 3 41 3 28V9z" ';
+const MEDAL={champ:`<svg viewBox="0 0 80 74" aria-hidden="true"><ellipse cx="44.3" cy="67.7" rx="3.9" ry="7.6" transform="rotate(-36 44.3 67.7)" fill="#ffd75e"/><ellipse cx="54.3" cy="64.5" rx="3.9" ry="7.6" transform="rotate(-55 54.3 64.5)" fill="#f0b429"/><ellipse cx="62.7" cy="58.1" rx="3.9" ry="7.6" transform="rotate(-75 62.7 58.1)" fill="#ffd75e"/><ellipse cx="68.4" cy="49.4" rx="3.9" ry="7.6" transform="rotate(-94 68.4 49.4)" fill="#f0b429"/><ellipse cx="70.9" cy="39.2" rx="3.9" ry="7.6" transform="rotate(-114 70.9 39.2)" fill="#ffd75e"/><ellipse cx="69.9" cy="28.7" rx="3.9" ry="7.6" transform="rotate(-134 69.9 28.7)" fill="#f0b429"/><ellipse cx="65.4" cy="19.2" rx="3.9" ry="7.6" transform="rotate(-153 65.4 19.2)" fill="#ffd75e"/><ellipse cx="58.0" cy="11.8" rx="3.3" ry="6.6" transform="rotate(-172 58.0 11.8)" fill="#f0b429"/><ellipse cx="35.7" cy="67.7" rx="3.9" ry="7.6" transform="rotate(36 35.7 67.7)" fill="#ffd75e"/><ellipse cx="25.7" cy="64.5" rx="3.9" ry="7.6" transform="rotate(55 25.7 64.5)" fill="#f0b429"/><ellipse cx="17.3" cy="58.1" rx="3.9" ry="7.6" transform="rotate(75 17.3 58.1)" fill="#ffd75e"/><ellipse cx="11.6" cy="49.4" rx="3.9" ry="7.6" transform="rotate(94 11.6 49.4)" fill="#f0b429"/><ellipse cx="9.1" cy="39.2" rx="3.9" ry="7.6" transform="rotate(114 9.1 39.2)" fill="#ffd75e"/><ellipse cx="10.1" cy="28.7" rx="3.9" ry="7.6" transform="rotate(134 10.1 28.7)" fill="#f0b429"/><ellipse cx="14.6" cy="19.2" rx="3.9" ry="7.6" transform="rotate(153 14.6 19.2)" fill="#ffd75e"/><ellipse cx="22.0" cy="11.8" rx="3.3" ry="6.6" transform="rotate(172 22.0 11.8)" fill="#f0b429"/><path d="M27 19h-9c0 11 4 17 12 18M53 19h9c0 11-4 17-12 18" fill="none" stroke="#c98a10" stroke-width="3.6"/><path d="M25 14h30v14c0 11-6 18-15 18s-15-7-15-18z" fill="#f4bb2c"/><path d="M25 14h15v32c-9 0-15-7-15-18z" fill="#ffe28a"/><path d="M23 11h34v5H23z" fill="#fff0b8"/><path d="M37 45h6v8h-6z" fill="#d99a18"/><path d="M29 53h22v4H29z" fill="#ffe28a"/><path d="M26 57h28v6H26z" fill="#c98a10"/><path d="m40 19.500 2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L40 33.300l-5.400 2.900 1.100-6.100-4.500-4.200 6.100-.8z" fill="#6b3f00"/></svg>`,champS:`<svg viewBox="12 8 56 58" aria-hidden="true"><path d="M27 19h-9c0 11 4 17 12 18M53 19h9c0 11-4 17-12 18" fill="none" stroke="#c98a10" stroke-width="3.6"/><path d="M25 14h30v14c0 11-6 18-15 18s-15-7-15-18z" fill="#f4bb2c"/><path d="M25 14h15v32c-9 0-15-7-15-18z" fill="#ffe28a"/><path d="M23 11h34v5H23z" fill="#fff0b8"/><path d="M37 45h6v8h-6z" fill="#d99a18"/><path d="M29 53h22v4H29z" fill="#ffe28a"/><path d="M26 57h28v6H26z" fill="#c98a10"/><path d="m40 19.500 2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L40 33.300l-5.400 2.900 1.100-6.100-4.500-4.200 6.100-.8z" fill="#6b3f00"/></svg>`,
+  win:`<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M13 38 6 58l9-3 5 5 6-19zM35 38l7 20-9-3-5 5-6-19z" fill="#e3141b"/><path d="M13 38 6 58l9-3 3-15zM35 38l7 20-9-3-3-15z" fill="#a80d13"/><circle cx="24" cy="25" r="23" fill="#8d95a3"/><circle cx="24" cy="25" r="20.5" fill="#eef1f6"/><circle cx="24" cy="25" r="17.5" fill="#111216"/><path d="M19 10h5v5h-5z" fill="#fff"/><path d="M29 10h5v5h-5z" fill="#fff"/><path d="M14 15h5v5h-5z" fill="#fff"/><path d="M24 15h5v5h-5z" fill="#fff"/><path d="M34 15h5v5h-5z" fill="#fff"/><path d="M9 20h5v5h-5z" fill="#fff"/><path d="M19 20h5v5h-5z" fill="#fff"/><path d="M29 20h5v5h-5z" fill="#fff"/><path d="M14 25h5v5h-5z" fill="#fff"/><path d="M24 25h5v5h-5z" fill="#fff"/><path d="M34 25h5v5h-5z" fill="#fff"/><path d="M9 30h5v5h-5z" fill="#fff"/><path d="M19 30h5v5h-5z" fill="#fff"/><path d="M29 30h5v5h-5z" fill="#fff"/><path d="M14 35h5v5h-5z" fill="#fff"/><path d="M24 35h5v5h-5z" fill="#fff"/></svg>`,
+  oracle:`<svg viewBox="0 0 48 56" aria-hidden="true">${SH}fill="#04323a"/><path d="M24 5 42 11v17c0 11-7.600 18.200-18 22.700C13.600 46.200 6 39 6 28V11z" fill="#19b8cc"/><path d="M24 5v45.700C13.600 46.200 6 39 6 28V11z" fill="#5fe0ee"/><path d="M8.500 27C13 20 18 17 24 17s11 3 15.500 10C35 34 30 37 24 37S13 34 8.500 27z" fill="#04252b"/><circle cx="24" cy="27" r="7" fill="#fff"/><circle cx="24" cy="27" r="3.400" fill="#04252b"/></svg>`,
+  perfect:`<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M12 11h24l10 13-22 26L2 24z" fill="#0b5d3b"/><path d="M13 13.500h22l8 10.500H5z" fill="#6ff0b4"/><path d="M5 24h38L24 46.800z" fill="#1fc07c"/><path d="m13 13.500 3.500 10.500H5zM35 13.500 31.500 24H43z" fill="#3fdb98"/><path d="m24 13.500 7.500 10.500h-15z" fill="#d9ffee"/><path d="M16.500 24h15L24 46.800z" fill="#9cf7cd"/><path d="M41 3l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z" fill="#fff"/></svg>`,
+  upset:`<svg viewBox="0 0 48 56" aria-hidden="true">${SH}fill="#2e1065"/><path d="M24 5 42 11v17c0 11-7.600 18.200-18 22.700C13.600 46.200 6 39 6 28V11z" fill="#7c3aed"/><path d="M24 5v45.700C13.600 46.200 6 39 6 28V11z" fill="#a47bf7"/><path d="M27.500 10 13 30h9l-2.500 15L35 24h-9.500z" fill="#fff"/></svg>`};
+const winsOf=d=>CAL.map(c=>c[0]).filter(r=>(wins[r]||KNOWN_WINNERS[r])===d);
+const listOf=l=>l.join(", ").replace(/, ([^,]*)$/," and $1");
+const badgesOf=d=>[...(d in CHAMPIONS?[{k:"champ",n:"League champion",t:CHAMPIONS[d]||"Won a New Age F1 title"}]:[]),...(w=>w.length?[{k:"win",c:w.length,n:w.length>1?`Race winner ×${w.length}`:"Race winner",t:`Season 8: ${listOf(w.map(r=>CAL[r-1][1]))}`}]:[])(winsOf(d)),...(AW.by[d]||[])];
+const bdgs=d=>{const l=badgesOf(d);return l.length?`<span class="bdgs">${l.map(b=>`<span role="img" aria-label="${esc(b.n)}" title="${esc(b.n)}"${b.k==="champ"?` class="cs"`:b.k==="win"?` class="ws"`:""}>${b.k==="champ"?MEDAL.champS:MEDAL[b.k]}${b.c>1?`<i>${b.c}</i>`:""}</span>`).join("")}</span>`:"";};
 /* points scored in one session: {driver:[points,team]} */
 const sessPts=s=>{const tbl=s.type==="sprint"?SPRINT:RACE,dnf=s.dnf||[],o={};
   s.order.forEach(([d,t],i)=>{if(dnf.includes(d)){o[d]=[0,t];return;}let p=tbl[i]||0;if(s.type!=="sprint"&&s.fl===d&&i<10)p++;o[d]=[p,t];});return o;};
@@ -757,8 +801,8 @@ $("stats").innerHTML=[
   [maxLeft+" pts","Still available per driver"]
 ].map(([a,b])=>`<div class="stat"><span class="disp">${esc(a)}</span><small>${esc(b)}</small></div>`).join("");
   $("heroSub").textContent=`Season 8 after Round ${lastRound}, ${lastName}: ${d1} leads by ${drv[d1]-drv[d2]} points with ${CAL.length-done.size} rounds to go.`;
-  const row=(i,t,n,sub,p,d)=>`<${d?`button type="button" data-ov="${esc(d)}"`:"div"} class="row"${d?' style="width:100%;background:none;border-width:0 0 1px;font:inherit;color:inherit;text-align:left;cursor:pointer"':""}><span class="rk">${i+1}</span><span><span class="dot" style="background:${colOf(t)}"></span><b>${esc(n)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="pts">${p}</span></${d?"button":"div"}>`;
-  $("podium").innerHTML=dList.slice(0,3).map((d,i)=>`<button type="button" class="pod p${i+1}" style="${tv(curTeam[d])}" data-ov="${esc(d)}">${car(curTeam[d])}<span class="rk">${i+1}</span><span><b>${esc(d)}</b><small>${esc(curTeam[d])}</small></span><span class="pt">${drv[d]}<small>${i?`−${drv[d1]-drv[d]}`:"points"}</small></span></button>`).join("");
+  const row=(i,t,n,sub,p,d)=>`<${d?`button type="button" data-ov="${esc(d)}"`:"div"} class="row"${d?' style="width:100%;background:none;border-width:0 0 1px;font:inherit;color:inherit;text-align:left;cursor:pointer"':""}><span class="rk">${i+1}</span><span><span class="dot" style="background:${colOf(t)}"></span><b>${esc(n)}</b>${d?bdgs(d):""}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="pts">${p}</span></${d?"button":"div"}>`;
+  $("podium").innerHTML=dList.slice(0,3).map((d,i)=>`<button type="button" class="pod p${i+1}" style="${tv(curTeam[d])}" data-ov="${esc(d)}">${car(curTeam[d])}<span class="rk">${i+1}</span><span><b>${esc(d)}${bdgs(d)}</b><small>${esc(curTeam[d])}</small></span><span class="pt">${drv[d]}<small>${i?`−${drv[d1]-drv[d]}`:"points"}</small></span></button>`).join("");
   $("homeDrv").innerHTML=dList.slice(3,9).map((d,i)=>row(i+3,curTeam[d],d,curTeam[d],drv[d],d)).join("");
   $("homeCon").innerHTML=cList.slice(0,6).map((t,i)=>row(i,t,t,"",con[t])).join("");};renderStats();
 $("trackNote").textContent=`Top ten after Round ${lastRound}. Max ${maxLeft} points left per driver.`;
@@ -887,7 +931,7 @@ const renderStd=()=>{const d1=dList[0],c1=cList[0];
 const last=d=>SESS.filter(x=>x.round===lastRound).reduce((a,x)=>a+((sessPts(x)[d]||[0])[0]),0);
 $("drv").innerHTML=`<thead><tr><th>Pos</th><th>Driver</th><th class="hide-s"></th><th class="n"><span aria-label="Points in round ${lastRound}">R${lastRound}</span></th><th class="n">Gap</th><th class="n">Pts</th></tr></thead><tbody>`+
  dList.map((d,i)=>{const t=curTeam[d],gone=d in LEFT,l=last(d);const tag=gone?'<span class="tag">Left</span>':RESERVES.includes(d)?'<span class="tag">Reserve</span>':NEW.includes(d)?'<span class="tag new">New</span>':'';
-  return `<tr class="${i<3?"top":""} ${gone?"out":""}" style="${tv(t)}"><td class="pos">${i+1}</td><td class="who"><b>${esc(d)}${tag}</b><small>${esc(t)}</small></td><td class="gapb hide-s"><div class="bar"><i style="width:${Math.max(0,drv[d]/Math.max(1,drv[d1])*100)}%"></i></div></td><td class="n">${l?"+"+l:"–"}</td><td class="n">${i?"−"+(drv[d1]-drv[d]):"Leader"}</td><td class="n pts">${drv[d]}</td></tr>`}).join("")+`</tbody>`;
+  return `<tr class="${i<3?"top":""} ${gone?"out":""}" style="${tv(t)}"><td class="pos">${i+1}</td><td class="who"><b>${esc(d)}${bdgs(d)}${tag}</b><small>${esc(t)}</small>${gone?"":formBar(d)}</td><td class="gapb hide-s"><div class="bar"><i style="width:${Math.max(0,drv[d]/Math.max(1,drv[d1])*100)}%"></i></div></td><td class="n">${l?"+"+l:"–"}</td><td class="n">${i?"−"+(drv[d1]-drv[d]):"Leader"}</td><td class="n pts">${drv[d]}</td></tr>`}).join("")+`</tbody>`;
 $("con").innerHTML=`<thead><tr><th>Pos</th><th>Team</th><th class="n">Gap</th><th class="n">Pts</th></tr></thead><tbody>`+
  cList.map((t,i)=>`<tr class="${i<3?"top":""}" style="${tv(t)}"><td class="pos">${i+1}</td><td class="who"><b>${esc(t)}</b></td><td class="n">${i?"−"+(con[c1]-con[t]):"Leader"}</td><td class="n pts">${con[t]}</td></tr>`).join("")+`</tbody>`;};
 renderStd();
@@ -925,10 +969,11 @@ const clOf=v=>CLASSES.findIndex(c=>Math.max(0,v)>=c[1]),clRange=i=>i===0?`${CLAS
 const clTag=i=>`<span class="cl c${i}">${CLASSES[i][0]}</span>`;
 const ovBadge=d=>{const o=OV[d];return `<span class="ovb${o&&o.v!=null?" c"+clOf(o.v):""}">${o&&o.v!=null?show(o.v):"–"}</span>`;};
 const ovMove=d=>{const c=lastCh(d);return c==null?(OV[d].v==null?"Not rated yet":OV[d].hist.at(-1)?.start?"First rating":""):c===0?"No change":`<span class="${cls(c)}">${sg(c)}</span> last race`;};
-const drvBtn=(d,sub,lead="")=>`<button class="drvbtn" type="button" data-ov="${esc(d)}" aria-label="${esc(d)}, overall ${OV[d].v==null?"not rated yet":show(OV[d].v)}">${lead}<span class="nm"><b>${esc(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</b><small>${sub}</small></span>${ovBadge(d)}</button>`;
+const drvBtn=(d,sub,lead="")=>`<button class="drvbtn" type="button" data-ov="${esc(d)}" aria-label="${esc(d)}, overall ${OV[d].v==null?"not rated yet":show(OV[d].v)}">${lead}<span class="nm"><b>${esc(d)}${bdgs(d)}${NEW.includes(d)?'<span class="tag new">New</span>':''}</b><small>${sub}</small></span>${ovBadge(d)}</button>`;
 const trackList=k=>ROSTER.map(d=>[d,ttAll(d).find(x=>x.track===k)]).filter(x=>x[1]).sort((a,b)=>a[1].time_ms-b[1].time_ms);
 const ttProfile=d=>{const a=ttAll(d);return `<div><h4>Speed by track</h4>${a.length?TT.tracks.map(k=>{const x=a.find(y=>y.track===k);if(!x)return `<div class="lv"><span>${esc(k)}<small>No lap yet</small></span><span class="bar"></span><b class="flat">–</b></div>`;
     const l=trackList(k),i=l.findIndex(y=>y[0]===d)+1;return `<div class="lv"><span>${esc(k)}<small>${lapT(x.time_ms)}</small></span><span><span class="bar" style="display:block"><i style="width:${Math.min(100,+x.ai_level/110*100)}%"></i></span><small>${l.length>1?(i===1?"Fastest":"#"+i)+" of "+l.length:"Only lap so far"}</small></span><b>${+x.ai_level}</b></div>`;}).join("")+'<p class="msg" style="margin-top:8px">The big number is the AI level the lap matches.</p>':'<p class="msg">No approved time trial laps yet.</p>'}</div>`;};
+const medals=d=>{const l=badgesOf(d);return l.length?`<div class="medals">${l.map(b=>`<div${b.k==="champ"?` class="chp"`:b.k==="win"?` class="wn"`:""}>${MEDAL[b.k]}<span><b>${esc(b.n)}</b><small>${esc(b.t)}</small></span></div>`).join("")}</div>`:"";};
 const ovProfile=d=>{const o=OV[d],h=o.hist.at(-1),rk=ovList.indexOf(d)+1,c=lastCh(d),max=Math.max(1,...o.hist.map(x=>x.after||0));
   if(o.v==null)return `<p class="msg">Not rated yet. ${esc(d)} gets an overall after his next race.</p>${ttAll(d).length?ttProfile(d):""}`;
   return `<div class="ovtop"><div class="big">${show(o.v)}</div><div class="ovsum"><span>${clTag(clOf(o.v))}</span><b>${rk?`${rk===1?"Best":"#"+rk} of ${ovList.length} drivers`:"Overall"}</b><span>${c==null?"":c===0?'<span class="flat">No change after the last race</span>':`<span class="${cls(c)}">${sg(c)}</span> after ${esc(h.n)}`}</span>${clOf(o.v)?`<span class="msg">${r1(CLASSES[clOf(o.v)-1][1]-Math.max(0,o.v)).toFixed(1)} more to reach ${CLASSES[clOf(o.v)-1][0]}</span>`:""}</div></div>
@@ -938,11 +983,11 @@ const ovProfile=d=>{const o=OV[d],h=o.hist.at(-1),rk=ovList.indexOf(d)+1,c=lastC
     ${ttProfile(d)}
     <div><h4>Race by race</h4>${o.hist.slice(o.hist.findIndex(x=>x.start)).map(x=>`<div class="ovh"><span>R${x.r} ${esc(x.n)}<small>${esc(x.res)}${x.start&&x.res!=="Outside the points"&&x.res!=="DNF"&&x.res!=="DSQ"?`, ${x.pts} pts`:""}</small></span><span class="bar"><i style="width:${Math.max(0,(x.after||0)/max*100)}%"></i></span><b>${x.after==null?"–":show(x.after)}</b><span class="${x.before==null||x.after==null?"flat":cls(r1(x.after-x.before))}">${x.before==null||x.after==null?"":sg(r1(x.after-x.before))}</span></div>`).join("")}</div></div>`;};
 const ovd=$("ovDlg");let openO=null;
-const renderOvDlg=()=>{if(!openO)return;$("ovK").textContent=`${curTeam[openO]} · ${drv[openO]||0} championship points`;$("ovT").textContent=openO;$("ovB").innerHTML=`<div class="cover" style="${tv(curTeam[openO])}">${car(curTeam[openO])}</div>`+ovProfile(openO);};
+const renderOvDlg=()=>{if(!openO)return;$("ovK").textContent=`${curTeam[openO]} · ${drv[openO]||0} championship points`;$("ovT").textContent=openO;$("ovB").innerHTML=`<div class="cover" style="${tv(curTeam[openO])}">${car(curTeam[openO])}</div>`+medals(openO)+formBox(openO)+ovProfile(openO);};
 const renderGrid=()=>{calcOvr();
   $("ttBoard").innerHTML=TT.tracks.map(k=>{const l=trackList(k);return `<div><h4>${esc(k)}</h4>${l.map(([d,x],i)=>`<button class="drvbtn" type="button" data-ov="${esc(d)}" aria-label="${esc(d)}, ${lapT(x.time_ms)}, AI level ${+x.ai_level}"><span class="rk" style="width:20px;color:var(--mute);font-weight:600;text-align:right">${i+1}</span><span class="nm"><b>${esc(d)}</b><small>${lapT(x.time_ms)}${i?` · +${((x.time_ms-l[0][1].time_ms)/1000).toFixed(3)}`:""}</small></span><span class="lvb">${+x.ai_level}</span></button>`).join("")||'<p class="msg">No laps yet. Be the first.</p>'}</div>`;}).join("");
   $("teams").innerHTML=[...GRID].sort((a,b)=>cList.indexOf(a[0])-cList.indexOf(b[0])).map(([t,ds])=>`<article class="team" style="${tv(t)}"><header>${car(t)}<h3>${esc(t)}</h3><small>P${cList.indexOf(t)+1} in the constructors', ${con[t]} points</small></header><ul>${ds.map(d=>d?`<li>${drvBtn(d,`P${dList.indexOf(d)+1}, ${drv[d]} points`)}</li>`:`<li class="vac">Seat open</li>`).join("")}</ul></article>`).join("");
-  const prc=(d,i)=>{const o=OV[d];return `<button type="button" class="prc" style="${tv(curTeam[d])}" data-ov="${esc(d)}"><span class="no">${i+1}</span>${car(curTeam[d])}<b>${esc(d)}</b><span class="ln">${ovBadge(d)}${clTag(clOf(o.v))}<span>${esc(curTeam[d])}</span></span>${i?`<p>${ovMove(d)}</p>`:`<p>${o.tot} points in ${o.n} races, an average of ${o.avg.toFixed(1)} every time he starts. ${ovMove(d)}</p>`}</button>`;};
+  const prc=(d,i)=>{const o=OV[d];return `<button type="button" class="prc" style="${tv(curTeam[d])}" data-ov="${esc(d)}"><span class="no">${i+1}</span>${car(curTeam[d])}<b>${esc(d)}${bdgs(d)}</b><span class="ln">${ovBadge(d)}${clTag(clOf(o.v))}<span>${esc(curTeam[d])}</span></span>${i?`<p>${ovMove(d)}</p>`:`<p>${o.tot} points in ${o.n} races, an average of ${o.avg.toFixed(1)} every time he starts. ${ovMove(d)}</p>`}</button>`;};
   $("ovLead").innerHTML=$("homePR").innerHTML=ovList.slice(0,3).map(prc).join("");
   $("ovRank").innerHTML=CLASSES.map((c,k)=>{const ds=ovList.filter(d=>clOf(OV[d].v)===k);
     return `<div class="clsec"><header>${clTag(k)}<small>${clRange(k)}</small></header><div class="ovrank">${ds.map(d=>drvBtn(d,ovMove(d)||`${OV[d].n} races`,`<span class="rk">${ovList.indexOf(d)+1}</span>`)).join("")||'<p class="msg">Nobody here yet</p>'}</div></div>`;}).join("");
@@ -997,16 +1042,37 @@ const pdScore=x=>{const s=SESS.find(q=>q.type==="race"&&q.round===+x.round);if(!
   return (top[0]===x.win?3:0)+["pod1","pod2"].reduce((a,k)=>a+(top.includes(x[k])?2:0),0)+(s.fl===x.fl?2:0)+((s.dnf||[]).includes(x.dnf)?2:0);};
 const pdName=x=>(allMembers.find(m=>m.id===x.user_id)||{}).driver;
 const pdTable=()=>{const t={};preds.forEach(x=>{const p=pdScore(x),n=pdName(x);if(p==null||!n)return;t[n]=t[n]||[0,0];t[n][0]+=p;t[n][1]++;});return Object.entries(t).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1]||a[0].localeCompare(b[0]));};
-const loadPred=async()=>{const [a,b]=await Promise.all([sb.from("predictions").select("user_id,round,win,pod1,pod2,fl,dnf").limit(1000),sb.from("race_tips").select("round,top,watch,note")]);
+/* who called each finished race best, who the league backed, and who surprised everyone.
+   Ties for Oracle: the one who had the winner right, then whoever locked in first. */
+const calcAwards=()=>{const by={},add=(d,k,n,r)=>{const l=by[d]=by[d]||[],b=l.find(x=>x.k===k);if(b)b.r.push(r);else l.push({k,n,r:[r]});};let last=null;
+  [...new Set(preds.map(x=>+x.round))].sort((a,b)=>a-b).forEach(r=>{const s=SESS.find(q=>q.type==="race"&&q.round===r),l=preds.filter(x=>+x.round===r&&pdName(x)).map(x=>({x,d:pdName(x),p:pdScore(x)}));if(!s||!l.length)return;
+    const w=s.order[0][0],votes={};l.forEach(({x})=>votes[x.win]=(votes[x.win]||0)+1);
+    const top=Object.entries(votes).sort((a,b)=>b[1]-a[1]),fav=l.length>=3&&top[0][1]>1&&(!top[1]||top[1][1]<top[0][1])?top[0]:null;
+    l.sort((a,b)=>b.p-a.p||(b.x.win===w)-(a.x.win===w)||new Date(a.x.updated_at)-new Date(b.x.updated_at));
+    l.filter(q=>q.p===11).forEach(q=>add(q.d,"perfect","Perfect call",r));
+    const up=l.length>=5&&!votes[w];if(up)add(w,"upset","Nobody saw it coming",r);
+    last={r,w,n:l.length,fav,up,best:l[0].p>0?l[0]:null};});
+  if(last&&last.best)(by[last.best.d]=by[last.best.d]||[]).unshift({k:"oracle",n:"Oracle of the week",r:[last.r]});
+  const R=l=>l.map(rName).join(", ");
+  Object.values(by).flat().forEach(b=>b.t=b.k==="oracle"?`Best predictions for ${R(b.r)}`:b.k==="perfect"?`All five picks right: ${R(b.r)}`:`Won with nobody picking him: ${R(b.r)}`);
+  AW={by,last};};
+const renderOracle=()=>{const b=$("oracle"),o=AW.last;if(dbState==="off"||dbState==="loading"||!nextR&&!o){b.hidden=true;return;}b.hidden=false;
+  if(!o||!o.best){b.innerHTML=`${MEDAL.oracle}<div><small>Oracle of the week</small><span class="disp">Who sees it first?</span><p>The best predictions for ${esc(nextR?nextR[1]:"the next race")} win the first Oracle badge.</p></div>`;return;}
+  const {d,p,x}=o.best,R=esc(rName(o.r)),li=[];
+  if(p===11)li.push(["perfect",`<b>Perfect call.</b> All five picks right.`]);
+  if(o.fav)li.push(["champ",`<b>League favourite:</b> ${esc(o.fav[0])}, picked by ${o.fav[1]} of ${o.n}. ${o.fav[0]===o.w?"He backed it up.":`He didn't win.`}`]);
+  if(o.up)li.push(["upset",`<b>Nobody saw it coming:</b> ${esc(o.w)} won without a single vote.`]);
+  b.innerHTML=`${MEDAL.oracle}<div><small>Oracle of the week, ${R}</small><button type="button" class="disp" data-ov="${esc(d)}">${esc(d)}</button><p>Scored ${p} of 11 on his predictions${x.win===o.w?` and called ${esc(o.w)}'s win`:""}.</p></div>${li.length?`<ul>${li.map(([k,t])=>`<li>${k==="champ"?"":MEDAL[k]}<span>${t}</span></li>`).join("")}</ul>`:""}`;};
+const loadPred=async()=>{const [a,b]=await Promise.all([sb.from("predictions").select("user_id,round,win,pod1,pod2,fl,dnf,updated_at").limit(1000),sb.from("race_tips").select("round,top,watch,note")]);
   if(!a.error)preds=a.data||[];if(!b.error)tips=Object.fromEntries((b.data||[]).map(x=>[x.round,x]));};
-const renderPred=()=>{const box=$("predict");if(!nextR||dbState==="off"||dbState==="loading"){box.hidden=true;return;}
+const renderPred=()=>{renderOracle();const box=$("predict");if(!nextR||dbState==="off"||dbState==="loading"){box.hidden=true;return;}
   const [r,n]=nextR,t=tips[r],open=Date.now()<startOf(r),m=mine(),my=preds.find(x=>x.user_id===myId&&+x.round===r),tab=pdTable();box.hidden=false;
   const who=ROSTER.filter(d=>vote(d,r)!=="out"||(my&&PF.some(([k])=>my[k]===d))),v=pdDraft||my||{};
-  const sel=([k,l])=>`<label>${l}<select name="${k}" required><option value="">Pick a driver</option>${who.map(d=>`<option${v[k]===d?" selected":""}>${esc(d)}</option>`).join("")}</select></label>`;
+  const sel=([k,l])=>`<label>${l}<select name="${k}" required><option value="">Pick a driver</option>${who.filter(d=>k!=="dnf"||!m||d!==m.driver).map(d=>`<option${v[k]===d?" selected":""}>${esc(d)}</option>`).join("")}</select></label>`;
   const right=open?(dbState!=="ok"?`<h3>Your picks</h3><p class="msg" style="margin:8px 0 14px">Think we got it wrong? Log in and make your own picks.</p><a class="votecta" href="#me">Log in to predict</a>`
     :!m||m.status!=="approved"?`<h3>Your picks</h3><p class="msg" style="margin-top:8px">You can predict once an admin approves your driver.</p>`
     :`<h3>${my?"Your picks are in":"Your picks"}</h3><form class="form" id="pdF" style="margin-top:12px">${PF.map(sel).join("")}<div class="btns"><button class="btn go" type="submit">${my?"Change my picks":"Lock in my picks"}</button></div><p class="${pdMsg&&!pdMsg.ok?"err":"msg"}" role="status">${pdMsg?esc(pdMsg.t):"Nobody sees your picks until the race starts."}</p></form>`)
-    :`<h3>What everyone picked</h3><div class="rows" style="margin-top:8px">${preds.filter(x=>+x.round===r&&pdName(x)).map(x=>`<div><span>${esc(pdName(x))}</span><span style="white-space:normal;text-align:right">${`${esc(x.win)} to win<br><small class="msg">Podium: ${esc(x.pod1)}, ${esc(x.pod2)}</small>`}</span></div>`).join("")||'<p class="msg">Nobody predicted this one.</p>'}</div>`;
+    :`<h3>What everyone picked</h3>${(()=>{const v={},l=preds.filter(x=>+x.round===r&&pdName(x));l.forEach(x=>v[x.win]=(v[x.win]||0)+1);const t=Object.entries(v).sort((a,b)=>b[1]-a[1]);return l.length>=3&&t[0][1]>1&&(!t[1]||t[1][1]<t[0][1])?`<p style="margin:8px 0 0"><b>League favourite: ${esc(t[0][0])}.</b> ${t[0][1]} of ${l.length} drivers say he wins.</p>`:"";})()}<div class="rows" style="margin-top:8px">${preds.filter(x=>+x.round===r&&pdName(x)).map(x=>`<div><span>${esc(pdName(x))}</span><span style="white-space:normal;text-align:right">${`${esc(x.win)} to win<br><small class="msg">Podium: ${esc(x.pod1)}, ${esc(x.pod2)}</small>`}</span></div>`).join("")||'<p class="msg">Nobody predicted this one.</p>'}</div>`;
   box.innerHTML=`<h2 id="predH">Call the race: ${esc(n)}</h2><p class="msg" style="margin-top:6px">${open?"Picks close when the race starts. Right winner 3 points. Each podium finisher, fastest lap and non-finisher 2.":"Picks are closed. Points are added with the results."}</p>
     <div class="pg">${t?`<div><h3>The league's top three</h3><ol>${t.top.map((d,i)=>`<li><span>P${i+1}</span>${esc(d)}</li>`).join("")}</ol>${t.note?`<p class="msg">${esc(t.note)}</p>`:""}${t.watch?`<p class="msg" style="margin-top:8px"><b style="color:var(--ink)">Dark horse:</b> ${esc(t.watch)}</p>`:""}</div>`:""}<div>${right}</div>
     ${tab.length?`<div><h3>Prediction table</h3><div class="rows" style="margin-top:8px">${tab.slice(0,10).map(([d,[p]],i)=>`<div><span>${i+1}. ${esc(d)}</span><span>${p} pts</span></div>`).join("")}</div></div>`:""}</div>`;};
@@ -1154,7 +1220,7 @@ $("meBox").addEventListener("submit",async e=>{e.preventDefault();const f=e.targ
   if(res.error){const m=res.error.message||"";msg.textContent=/invalid login/i.test(m)?"Wrong email or password. New here? Tap Create account.":/already registered/i.test(m)?"That email already has an account. Tap Log in.":/password/i.test(m)?"Password must be at least 6 characters.":"Something went wrong: "+m;return;}
   if(a==="up"&&!res.data.session){msg.textContent="Account created. Check your email to confirm it, then log in.";return;}
   msg.textContent="";});
-const renderAll=()=>{if(!$("predict").contains(document.activeElement))renderPred();renderCal();renderMe();renderTT();renderDlg();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();};
+const renderAll=()=>{const was=JSON.stringify(AW.by);calcAwards();if(JSON.stringify(AW.by)!==was){renderStats();renderStd();renderGrid();}if(!$("predict").contains(document.activeElement))renderPred();renderCal();renderMe();renderTT();renderDlg();renderNews();renderFia();if(!$("adminBox").contains(document.activeElement))renderAdmin();};
 
 
 /* admin */
