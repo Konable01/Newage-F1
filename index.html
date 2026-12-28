@@ -166,6 +166,12 @@ input.f:focus-visible,select:focus-visible,textarea.f:focus-visible{outline:2px 
 .pred .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;margin-top:20px}
 .pred ol{list-style:none;margin:10px 0 12px;padding:0}.pred ol li{display:flex;gap:14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font:italic 800 22px/1.2 var(--disp)}.pred ol li span{color:var(--red);width:1.6em}
 .pred .form{max-width:none}
+.pred .all{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.pred .tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 32px;margin:18px 0 28px}
+.pred .tl h4{margin:0 0 10px;font:italic 800 17px/1.2 var(--disp)}
+.pred .tl div div{margin-bottom:10px}.pred .tl p{display:flex;justify-content:space-between;gap:12px;margin:0 0 5px}
+.pred .tl i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--w),var(--line) var(--w))}
+.pred .who b{color:var(--ink)}
 /* inner page headers share the trackside picture */
 section.band.page{padding-top:0;background:linear-gradient(90deg,var(--deep) 34%,rgba(5,5,6,.2) 78%,rgba(5,5,6,.05)) top/100% 200px no-repeat,url(assets/track.webp) right top/max(100%,1700px) 200px no-repeat,var(--bg)}
 section.page>.wrap>.sec-head:first-child{min-height:200px;margin-bottom:32px;padding:40px 0 24px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px}
@@ -1085,6 +1091,8 @@ const startOf=r=>FIRST+(r-9)*7*864e5+22.5*36e5; /* 22:30 UK in winter; the datab
 /* picks close at the start for Bahrain, 30 minutes before it from Lusail on; same rule as private.picks_close in the database */
 const closeOf=r=>startOf(r)-(startOf(r)>Date.UTC(2026,11,29)?18e5:0);
 const closeT=r=>new Date(closeOf(r)).toLocaleString("en-GB",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}).replace(/,? (?:at )?(?=\d)/," ")+" UK";
+/* rounds whose picks everyone sees before they close; also set race_calendar.picks_public in the database */
+const EARLY=new Set([13]);
 let preds=[],tips={},pdMsg="",pdDraft=null,pdBusy=false;
 const PF=[["win","Race winner"],["pod1","Podium finisher"],["pod2","Another podium finisher"],["fl","Fastest lap"],["dnf","Who won't finish?"]];
 /* right winner 3, each podium finisher 2, fastest lap 2, a driver who doesn't finish 2 */
@@ -1121,11 +1129,16 @@ const renderPred=()=>{renderOracle();const box=$("predict");if(!nextR||dbState==
   const sel=([k,l])=>`<label>${l}<select name="${k}" required><option value="">Pick a driver</option>${who.filter(d=>k!=="dnf"||!m||d!==m.driver).map(d=>`<option${v[k]===d?" selected":""}>${esc(d)}</option>`).join("")}</select></label>`;
   const right=open?(dbState!=="ok"?`<h3>Your picks</h3><p class="msg" style="margin:8px 0 14px">Think we got it wrong? Log in and make your own picks.</p><a class="votecta" href="#me">Log in to predict</a>`
     :!m||m.status!=="approved"?`<h3>Your picks</h3><p class="msg" style="margin-top:8px">You can predict once an admin approves your driver.</p>`
-    :`<h3>${my?"Your picks are in":"Your picks"}</h3><form class="form" id="pdF" style="margin-top:12px">${PF.map(sel).join("")}<div class="btns"><button class="btn go" type="submit">${my?"Change my picks":"Lock in my picks"}</button></div><p class="${pdMsg&&!pdMsg.ok?"err":"msg"}" role="status">${pdMsg?esc(pdMsg.t):"Nobody sees your picks until they close."}</p></form>`)
-    :`<h3>What everyone picked</h3>${(()=>{const v={},l=preds.filter(x=>+x.round===r&&pdName(x));l.forEach(x=>v[x.win]=(v[x.win]||0)+1);const t=Object.entries(v).sort((a,b)=>b[1]-a[1]);return l.length>=3&&t[0][1]>1&&(!t[1]||t[1][1]<t[0][1])?`<p style="margin:8px 0 0"><b>League favourite: ${esc(t[0][0])}.</b> ${t[0][1]} of ${l.length} drivers say he wins.</p>`:"";})()}<div class="rows" style="margin-top:8px">${preds.filter(x=>+x.round===r&&pdName(x)).map(x=>`<div><span>${esc(pdName(x))}</span><span style="white-space:normal;text-align:right">${`${esc(x.win)} to win<br><small class="msg">Podium: ${esc(x.pod1)}, ${esc(x.pod2)}</small>`}</span></div>`).join("")||'<p class="msg">Nobody predicted this one.</p>'}</div>`;
+    :`<h3>${my?"Your picks are in":"Your picks"}</h3><form class="form" id="pdF" style="margin-top:12px">${PF.map(sel).join("")}<div class="btns"><button class="btn go" type="submit">${my?"Change my picks":"Lock in my picks"}</button></div><p class="${pdMsg&&!pdMsg.ok?"err":"msg"}" role="status">${pdMsg?esc(pdMsg.t):EARLY.has(r)?"Everyone can see the picks for this race.":"Nobody sees your picks until they close."}</p></form>`)
+    :"";
+  const all=open&&!EARLY.has(r)?"":(()=>{const l=preds.filter(x=>+x.round===r&&pdName(x));if(!l.length)return `<div class="all"><h3>What everyone picked</h3><p class="msg">${open?"No picks yet.":"Nobody predicted this one."}</p></div>`;
+    const tally=ks=>{const c={};l.forEach(x=>ks.forEach(k=>{if(x[k])c[x[k]]=(c[x[k]]||0)+1;}));return Object.entries(c).sort((p,q)=>q[1]-p[1]||p[0].localeCompare(q[0]));};
+    const t=tally(["win"]),fav=l.length>=3&&t[0][1]>1&&(!t[1]||t[1][1]<t[0][1])?`<b>League favourite: ${esc(t[0][0])}.</b> ${t[0][1]} of ${l.length} drivers say he wins.`:`${l.length} ${l.length===1?"driver has":"drivers have"} predicted.`;
+    return `<div class="all"><h3>What everyone picked</h3><p style="margin:8px 0 0">${fav}</p><div class="tl">${[["To win",["win"]],["On the podium, winner included",["win","pod1","pod2"]],["Fastest lap",["fl"]],["Won't finish",["dnf"]]].map(([h,ks])=>`<div><h4>${h}</h4>${tally(ks).map(([d,c])=>`<div><p><span>${esc(d)}</span><span>${c} ${c===1?"vote":"votes"}</span></p><i style="--w:${Math.round(c/l.length*100)}%"></i></div>`).join("")}</div>`).join("")}</div>
+      <h3>Who picked what</h3><div class="rows who" style="margin-top:8px">${l.map(x=>`<div><span>${esc(pdName(x))}</span><span style="white-space:normal;text-align:right">${esc(x.win)} to win<br><small class="msg">Podium: <b>${esc(x.pod1)}, ${esc(x.pod2)}</b> · Fastest lap: <b>${esc(x.fl)}</b> · Won't finish: <b>${esc(x.dnf)}</b></small></span></div>`).join("")}</div></div>`;})();
   box.innerHTML=`<h2 id="predH">Call the race: ${esc(n)}</h2><p class="msg" style="margin-top:6px">${open?`Picks close ${closeT(r)}. Right winner 3 points. Each podium finisher, fastest lap and non-finisher 2.`:"Picks are closed. Points are added with the results."}</p>
-    <div class="pg">${t?`<div><h3>The league's top three</h3><ol>${t.top.map((d,i)=>`<li><span>P${i+1}</span>${esc(d)}</li>`).join("")}</ol>${t.note?`<p class="msg">${esc(t.note)}</p>`:""}${t.watch?`<p class="msg" style="margin-top:8px"><b style="color:var(--ink)">Dark horse:</b> ${esc(t.watch)}</p>`:""}</div>`:""}<div>${right}</div>
-    ${tab.length?`<div><h3>Prediction table</h3><div class="rows" style="margin-top:8px">${tab.slice(0,10).map(([d,[p]],i)=>`<div><span>${i+1}. ${esc(d)}</span><span>${p} pts</span></div>`).join("")}</div></div>`:""}</div>`;};
+    <div class="pg">${t?`<div><h3>The league's top three</h3><ol>${t.top.map((d,i)=>`<li><span>P${i+1}</span>${esc(d)}</li>`).join("")}</ol>${t.note?`<p class="msg">${esc(t.note)}</p>`:""}${t.watch?`<p class="msg" style="margin-top:8px"><b style="color:var(--ink)">Dark horse:</b> ${esc(t.watch)}</p>`:""}</div>`:""}${right?`<div>${right}</div>`:""}
+    ${tab.length?`<div><h3>Prediction table</h3><div class="rows" style="margin-top:8px">${tab.slice(0,10).map(([d,[p]],i)=>`<div><span>${i+1}. ${esc(d)}</span><span>${p} pts</span></div>`).join("")}</div></div>`:""}</div>${all}`;};
 $("predict").addEventListener("change",e=>{const f=e.target.closest("form");if(f)pdDraft=Object.fromEntries(new FormData(f));});
 $("predict").addEventListener("submit",async e=>{e.preventDefault();if(pdBusy)return;const v=Object.fromEntries(new FormData(e.target)),r=nextR[0];pdDraft=v;
   if(new Set([v.win,v.pod1,v.pod2]).size<3){pdMsg={t:"Pick three different drivers for the winner and the podium."};renderPred();return;}
