@@ -629,7 +629,7 @@ const GRID=[
   ["Haas",["César","João"]],["Williams",[null,null]]
 ];
 const NEW=["Mase","César","João"];
-const RESERVES=["Sorandom","Kcreator"];
+const RESERVES=["Sorandom","Kcreator","Jolu"];
 /* past league champions still racing: driver -> the seasons he won ("" while we don't have the season) */
 const CHAMPIONS={"Deezy":"","Micha":""};
 const LEFT={"Killa":"Mercedes","Archie":"Haas"};
@@ -681,11 +681,14 @@ const RESULTS=[
    time:{"César":0,"Silverbread":6.311,"Deezy":6.667,"Micha":10.974,"Djaycee":25.168,"Edward":35.649,"Djeypix":55.229,"Hillarius":"1L"},note:"César set the fastest lap (1:28.781). Silverbread started 14th. Araújo (in-game P6) and Konable (in-game P10) crashed on lap 28 and did not take the chequered flag, so both are classified DNF by admin decision. Eight drivers finished, so no points were awarded for 9th and 10th."},
   {round:12,type:"sprint",order:[["Micha",M],["Mase",M],["Araújo",AL],["Konable",AM],["Silverbread",VC],["Djaycee",RBR],["Djeypix",AM],["Izzy",AL],["Hillarius",VC],["Nikkos",CA],["Edward",MC],["Deezy",RBR]]},
   {round:12,type:"race",order:[["Araújo",AL],["Mase",M],["Deezy",RBR],["Djaycee",RBR],["Hillarius",VC],["Djeypix",AM],["Edward",MC],["Silverbread",VC],["Izzy",AL],["Nikkos",CA],["Micha",M],["Konable",AM]],fl:"Deezy",dnf:["Micha","Konable"],
-   time:{"Araújo":0,"Mase":0.049,"Hillarius":38.202},note:"Araújo won from third on the grid, 0.049 seconds ahead of Mase. Deezy started 11th and set the fastest lap (1:10.962). Micha, from pole, and Konable did not finish."}
+   time:{"Araújo":0,"Mase":0.049,"Hillarius":38.202},note:"Araújo won from third on the grid, 0.049 seconds ahead of Mase. Deezy started 11th and set the fastest lap (1:10.962). Micha, from pole, and Konable did not finish."},
+  {round:13,type:"race",order:[["César",HA],["Micha",M],["Mase",M],["Araújo",AL],["Djaycee",RBR],["Deezy",RBR],["Silverbread",VC],["Konable",AM],["Hillarius",VC],["Izzy",AL],["Young Aaron",F],["Jolu","Williams"],["Djeypix",AM]],fl:"Deezy",dnf:["Djeypix"],
+   time:{"César":0,"Micha":0.783,"Mase":2.729,"Araújo":9.09,"Djaycee":25.92,"Deezy":41.782,"Silverbread":54.516,"Konable":60.098,"Hillarius":"1L","Izzy":"1L","Young Aaron":"1L","Jolu":"1L"},note:"César won from seventh on the grid, 0.783 seconds ahead of Micha, who made one pit stop to César's two. Mase started from pole. Deezy set the fastest lap (1:30.642). Jolu made his league debut as a reserve for Williams."}
 ];
 const RACE=[25,18,15,12,10,8,6,4,2,1], SPRINT=[8,7,6,5,4,3,2,1];
 /* [type, headline, story, date]. The site sorts all news by date, newest first. */
 const NEWS=[
+  ["Race report · Round 13","César wins in Bahrain and Micha closes in on the title","César is a winner this season. He started seventh in Bahrain and beat Micha by 0.783 seconds, two weeks after a penalty cost him the win in Miami. Micha made one stop to César's two. Mase completed the podium from pole, 2.7 seconds behind the winner. Araújo followed up his win in Brazil with fourth from eighth on the grid. Djaycee was fifth and Deezy sixth with the fastest lap, a 1:30.642. Silverbread, Konable, Hillarius and Izzy took the last points, and Djeypix did not finish. New reserve Jolu made his debut for Williams and finished 12th. With Ian not racing, Micha leads the championship by 70 points. There are 86 left to win, so only Ian, Konable and Djaycee can still catch him, and he could seal the title in Lusail. In the constructors', Mercedes lead Red Bull by 99.","2026-12-29T00:15Z"],
   ["Race report · Round 12","Araújo wins in Brazil by 0.049 seconds","Araújo has his first win of the season. He started third at Interlagos and beat Mase by 0.049 seconds, with Deezy third from 11th on the grid. Deezy also set the fastest lap, a 1:10.962. Micha won the sprint ahead of Mase and Araújo, but did not finish the race from pole. Konable, fourth in the sprint, also retired. With Ian not racing, Micha still extends his championship lead to 52 points. Djaycee was fourth and moves past Silverbread into fourth in the standings. Alpine scored 34 points across the night, after 39 in the first eleven rounds. In the constructors', Mercedes lead Aston Martin by 80, and Red Bull pass Ferrari for third.","2026-12-22T00:30Z"],
   ["Race report · Round 11","Silverbread wins in Miami after César's penalty","Silverbread is the winner in Miami, from 14th on the grid. César crossed the line first, 6.3 seconds ahead, but the stewards gave him a 23-second time penalty for an avoidable collision with polesitter Mase, who retired. César drops to fourth and keeps the point for fastest lap, a 1:28.781. Deezy moves up to second and Micha to third, which stretches Micha's championship lead to 44 points. Ian, Romero and Young Aaron also retired. Araújo and Konable crashed on lap 28 and were ruled DNF. Djaycee, Edward, Djeypix and Hillarius completed the finishers. Red Bull scored 28 points and are now 5 behind Ferrari in the constructors'.","2026-12-15T10:00Z"],
   ["Race report · Round 10","Micha wins in Texas, Mercedes take a one-two","Micha came through from sixth on the grid to win at Austin, with Mase second for a Mercedes one-two. Deezy took his first podium in third. Silverbread started from pole but faded to fifth. Ian did not race, so Micha now leads the championship by 29 points, and Konable moves within 17 of Ian in third. João scored his first points for Haas. Mercedes stretch their constructors' lead to 53 points, and Aston Martin move past Ferrari into second.","2026-12-08T10:00Z"],
@@ -1547,7 +1550,7 @@ const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||
 }catch(err){dbState="off";renderAll();}})();
 
 /* grid */
-$("reserves").textContent=RESERVES.join(" and ")+" are on standby to step in when a race driver can't make it.";
+$("reserves").textContent=listOf(RESERVES)+" are on standby to step in when a race driver can't make it.";
 $("moves").textContent="In: Mase (Mercedes), César and João (Haas). Out: "+Object.keys(LEFT).join(" and ")+". Both Williams seats are open; message an admin to apply.";
 
 /* points tables */
