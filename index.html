@@ -626,10 +626,10 @@ const GRID=[
   ["Red Bull",["Deezy","Djaycee"]],["Mercedes",["Micha","Mase"]],["McLaren",["Edward","Tyrone"]],
   ["Racing Bulls",["Silverbread","Hillarius"]],["Aston Martin",["Konable","Djeypix"]],["Audi",["Freddy","Raichu"]],
   ["Ferrari",["Ian","Young Aaron"]],["Cadillac",["Romero","Nikkos"]],["Alpine",["Izzy","Araújo"]],
-  ["Haas",["César","João"]],["Williams",[null,null]]
+  ["Haas",["César","João"]],["Williams",["Jolu",null]]
 ];
-const NEW=["Mase","César","João"];
-const RESERVES=["Sorandom","Kcreator","Jolu"];
+const NEW=["Mase","César","João","Jolu"];
+const RESERVES=["Sorandom","Kcreator"];
 /* past league champions still racing: driver -> the seasons he won ("" while we don't have the season) */
 const CHAMPIONS={"Deezy":"","Micha":""};
 const LEFT={"Killa":"Mercedes","Archie":"Haas"};
@@ -1551,7 +1551,7 @@ const setUser=s=>{myId=s&&s.user?s.user.id:null;myEmail=s&&s.user?s.user.email||
 
 /* grid */
 $("reserves").textContent=listOf(RESERVES)+" are on standby to step in when a race driver can't make it.";
-$("moves").textContent="In: Mase (Mercedes), César and João (Haas). Out: "+Object.keys(LEFT).join(" and ")+". Both Williams seats are open; message an admin to apply.";
+$("moves").textContent="In: Mase (Mercedes), César and João (Haas), Jolu (Williams). Out: "+Object.keys(LEFT).join(" and ")+". One Williams seat is open; message an admin to apply.";
 
 /* points tables */
 $("ptRace").innerHTML=RACE.map((p,i)=>`<span>P${i+1} <b>${p}</b></span>`).join("")+`<span>Fastest lap <b>+1</b></span>`;
